@@ -19,6 +19,9 @@ struct Uniforms {
     float2 viewport;      // drawable size in pixels
     float clipOn;
     float pixelScale;     // pixels per point
+    float4 look;          // x: 1 = render look, y: studio brightness, z: ground height, w: ground shading height
+    float4 bgTop;         // rgb = backdrop top, w: 1 = checkerboard
+    float4 bgBottom;      // rgb = backdrop bottom, w = centre glow
 };
 
 struct MeshVertex {
@@ -34,6 +37,8 @@ struct BodyUniforms {
     uint pickBase;        // body index << 20
     float alpha;
     float2 pad;
+    float4 material;      // roughness, metallic, clearcoat, sheen
+    float4 extra;         // x: 0 plain, 1 wood grain, 2 clear; z, w: working-look highlight sharpness, strength
 };
 
 struct MeshOut {
@@ -61,6 +66,148 @@ vertex MeshOut mesh_vertex(uint vid [[vertex_id]],
     return o;
 }
 
+// MARK: - Render look (physically based shading in a procedural studio)
+
+// A soft-edged rectangular light card. p: where the view ray meets the card's wall.
+static float soft_card(float2 p, float2 centre, float2 halfSize, float soft) {
+    float2 q = abs(p - centre) - halfSize;
+    return 1.0 - smoothstep(-soft, soft, max(q.x, q.y));
+}
+
+// The studio the part stands in, seen in direction d (x: right of the camera, y: away from it, z: up).
+// A grey room with a big softbox above, a warm strip light on the left, a weak cool one on the right
+// and a thin strip behind. Rough surfaces see it blurred: the card edges widen with roughness.
+static float3 studio_env(float3 d, float rough, float ambient) {
+    float soft = 0.06 + rough * 0.9;
+    float3 floorC = float3(0.30, 0.29, 0.28);
+    float3 wallC = float3(0.42, 0.43, 0.45);
+    float3 ceilC = float3(0.62, 0.64, 0.68);
+    float3 c = mix(floorC, mix(wallC, ceilC, saturate(d.z)), smoothstep(-0.05 - soft, 0.05 + soft, d.z)) * ambient;
+    float gain = 1.0 - 0.45 * rough;
+    if (d.z > 0.05) c += float3(1.90, 1.90, 1.95) * gain * soft_card(d.xy / d.z, float2(-0.10, -0.25), float2(0.85, 0.60), soft);
+    if (d.x < -0.05) c += float3(1.50, 1.42, 1.30) * gain * soft_card(d.yz / (-d.x), float2(-0.30, 0.55), float2(0.70, 0.40), soft);
+    if (d.x > 0.05) c += float3(0.45, 0.50, 0.60) * gain * soft_card(d.yz / d.x, float2(-0.20, 0.35), float2(0.50, 0.50), soft);
+    if (d.y > 0.05) c += float3(1.10, 1.10, 1.15) * gain * soft_card(d.xz / d.y, float2(0.20, 0.75), float2(1.00, 0.14), soft);
+    return c;
+}
+
+// Cook-Torrance highlight of one light (GGX distribution, Smith-Schlick visibility, Schlick Fresnel),
+// already multiplied by N·L.
+static float3 ggx_highlight(float3 n, float3 v, float3 l, float3 f0, float a) {
+    float nl = saturate(dot(n, l));
+    if (nl <= 0.0) return float3(0.0);
+    float3 hv = normalize(l + v);
+    float nh = saturate(dot(n, hv));
+    float nv = saturate(dot(n, v)) + 1e-4;
+    float vh = saturate(dot(v, hv));
+    float a2 = a * a;
+    float dd = nh * nh * (a2 - 1.0) + 1.0;
+    float D = a2 / (3.14159265 * dd * dd);
+    float k = a * 0.5;
+    float V = 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
+    float3 F = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
+    return F * (min(D * V, 12.0) * nl * 3.14159265);
+}
+
+// How much of the studio a surface mirrors, by roughness and view angle (Karis' mobile fit).
+static float3 env_brdf(float3 f0, float rough, float nv) {
+    float4 c0 = float4(-1.0, -0.0275, -0.572, 0.022);
+    float4 c1 = float4(1.0, 0.0425, 1.04, -0.04);
+    float4 r = rough * c0 + c1;
+    float a004 = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y;
+    float2 ab = float2(-1.04, 1.04) * a004 + r.zw;
+    return f0 * ab.x + ab.y;
+}
+
+// Highlights roll off softly instead of clipping; colours below 0.6 stay exactly as lit. Then to display values.
+static float3 to_display(float3 c) {
+    c = max(c, float3(0.0));
+    float3 lo = min(c, float3(0.6));
+    float3 over = max(c - float3(0.6), float3(0.0));
+    c = lo + 0.4 * (float3(1.0) - exp(-over * 2.5));
+    return pow(c, float3(1.0 / 2.2));
+}
+
+static float4 render_look(constant Uniforms &u, constant BodyUniforms &b, float3 world, float3 n, float3 v, uchar state) {
+    float rough = clamp(b.material.x, 0.05, 1.0);
+    float metal = saturate(b.material.y);
+    float coat = saturate(b.material.z);
+    float sheen = b.material.w;
+    float kind = b.extra.x;
+    float ambient = u.look.y;
+
+    float3 base = pow(max(b.color.rgb, float3(0.0)), float3(2.2));   // display → linear light
+    if (kind > 0.5 && kind < 1.5) {
+        // Wood-fill: fine layers of slightly different tone, wavy like grain. Fades out before it could shimmer.
+        float phase = world.z * 2.4 + 1.3 * sin(world.x * 0.31 + world.y * 0.23) + 0.6 * sin(world.y * 0.9);
+        float g = 0.5 + 0.5 * sin(phase);
+        float fade = 1.0 - smoothstep(0.5, 1.8, fwidth(phase));
+        base *= mix(1.0, mix(0.78, 1.08, g), fade);
+    }
+    if (kind > 1.5) base *= 0.35;   // clear: little colour of its own, mostly reflections
+
+    // The studio turns with the camera around the vertical axis (like a turntable), so the part is
+    // well lit from every side, while tilting the view still moves the reflections.
+    float3 R = u.cameraRight.xyz;
+    float3 Bk = cross(float3(0.0, 0.0, 1.0), R);
+    float3 Z = float3(0.0, 0.0, 1.0);
+    float3 keyL = normalize(-0.50 * R - 0.55 * Bk + 0.70 * Z);
+    float3 fillL = normalize(0.75 * R - 0.50 * Bk + 0.25 * Z);
+    float3 rimL = normalize(0.25 * R + 0.75 * Bk + 0.60 * Z);
+    float3 keyC = float3(0.90, 0.86, 0.80);
+    float3 fillC = float3(0.20, 0.22, 0.26);
+    float3 rimC = float3(0.30, 0.30, 0.32);
+
+    float nv = saturate(dot(n, v));
+    float3 albedo = base * (1.0 - metal);
+    float3 f0 = mix(float3(0.04), base, metal);
+    float a = rough * rough;
+
+    // Gentle grounding instead of real ambient occlusion: sides and undersides get a little darker
+    // towards the ground the part stands on.
+    float lift = saturate((world.z - u.look.z) / max(u.look.w, 1e-3));
+    float occ = mix(mix(0.70, 1.0, lift), 1.0, saturate(n.z));
+
+    // Diffuse: soft-wrapped key and fill plus the room's light from above and below.
+    float keyD = saturate((dot(n, keyL) + 0.2) / 1.2);
+    float fillD = saturate((dot(n, fillL) + 0.4) / 1.4);
+    float3 room = mix(float3(0.20, 0.195, 0.19), float3(0.40, 0.41, 0.44), 0.5 + 0.5 * n.z) * ambient * occ;
+    float3 diffuse = albedo * (room + keyD * keyC + fillD * fillC);
+
+    // Highlights from the three lights, then the studio mirrored in the surface.
+    float3 spec = ggx_highlight(n, v, keyL, f0, a) * keyC
+                + ggx_highlight(n, v, fillL, f0, a) * fillC
+                + ggx_highlight(n, v, rimL, f0, a) * rimC;
+    float3 r = reflect(-v, n);
+    float3 rs = float3(dot(r, R), dot(r, Bk), r.z);
+    float specOcc = mix(occ, 1.0, 0.5);
+    spec += studio_env(rs, rough, ambient) * env_brdf(f0, rough, nv) * specOcc;
+
+    float rimGlow = pow(1.0 - nv, 3.0);
+    float3 c = diffuse + spec + sheen * rimGlow * 0.3 * mix(float3(1.0), base, 0.5);
+
+    // Clearcoat: a thin glossy layer over everything (resin, PETG, clear).
+    float coatF = 0.0;
+    float3 coatSpec = float3(0.0);
+    if (coat > 0.001) {
+        coatF = (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * coat;
+        coatSpec = studio_env(rs, 0.08, ambient) * coatF * specOcc;
+        c = c * (1.0 - coatF) + coatSpec;
+    }
+
+    // A picked body keeps a thin Signal Orange outline glow, so you can see what the material applies to.
+    // (Saved pictures are rendered without any selection.)
+    if (state == 2) c += pow(max(b.selectColor.rgb, float3(0.0)), float3(2.2)) * (0.15 + 0.85 * pow(1.0 - nv, 2.0)) * 0.55;
+
+    float alpha = b.alpha;
+    if (kind > 1.5) {
+        // Clear: see-through face-on, solid where it mirrors the lights and at grazing angles.
+        float lum = dot(spec + coatSpec, float3(0.3, 0.6, 0.1));
+        alpha = saturate(b.alpha * (0.30 + 0.55 * pow(1.0 - nv, 2.5)) + lum * 0.9);
+    }
+    return float4(to_display(c), alpha);
+}
+
 fragment float4 mesh_fragment(MeshOut in [[stage_in]],
                               bool front [[front_facing]],
                               constant Uniforms &u [[buffer(1)]],
@@ -71,9 +218,12 @@ fragment float4 mesh_fragment(MeshOut in [[stage_in]],
     float3 toEye = normalize(u.cameraPos.xyz - in.world);
     // Back faces only show through a section cut: draw them as a flat cap colour.
     if (!front && dot(n, toEye) < 0) {
+        // Clear bodies in the render look show their front skin only.
+        if (u.look.x > 0.5 && b.extra.x > 1.5) discard_fragment();
         return float4(b.color.rgb * 0.55, 1);
     }
     if (dot(n, toEye) < 0) n = -n;
+    if (u.look.x > 0.5) return render_look(u, b, in.world, n, toEye, faceState[in.face]);
 
     // Studio rig fixed to the camera, so every side of a part reads the same way when you orbit:
     // a warm key from the upper left, a weak cool fill from the right, a rim light from behind.
@@ -89,7 +239,8 @@ fragment float4 mesh_fragment(MeshOut in [[stage_in]],
     float hemi = 0.5 + 0.5 * n.z;
     float3 ambient = mix(float3(0.27, 0.265, 0.26), float3(0.44, 0.455, 0.48), hemi);
     float3 h = normalize(keyL + toEye);
-    float spec = pow(saturate(dot(n, h)), 48.0) * 0.16;
+    // The material only changes the highlight here (48 / 0.16 without one); the render look does the rest.
+    float spec = pow(saturate(dot(n, h)), max(b.extra.z, 1.0)) * b.extra.w;
     float fresnel = pow(1.0 - saturate(dot(n, toEye)), 4.0);
 
     float3 base = b.color.rgb;
@@ -241,6 +392,38 @@ fragment float4 point_fragment(PointOut in [[stage_in]]) {
     // White ring around a coloured dot reads well on any background.
     float3 c = d > 0.62 ? float3(1) : in.color.rgb;
     return float4(c, in.color.a * smoothstep(1.0, 0.85, d));
+}
+
+// MARK: - Backdrop (render look: one screen-filling triangle drawn first, in the same pass)
+
+struct BackdropOut {
+    float4 position [[position]];
+};
+
+vertex BackdropOut backdrop_vertex(uint vid [[vertex_id]]) {
+    BackdropOut o;
+    o.position = float4((vid == 1) ? 3.0 : -1.0, (vid == 2) ? 3.0 : -1.0, 1.0, 1.0);
+    return o;
+}
+
+fragment float4 backdrop_fragment(BackdropOut in [[stage_in]], constant Uniforms &u [[buffer(1)]]) {
+    float2 px = in.position.xy;
+    float2 uv = px / max(u.viewport, float2(1.0));
+    float3 c;
+    if (u.bgTop.w > 0.5) {
+        // "Transparent" on screen: the usual checkerboard (saved pictures get real transparency instead).
+        float2 cell = floor(px / (10.0 * max(u.pixelScale, 1.0)));
+        float odd = fmod(cell.x + cell.y, 2.0);
+        c = mix(float3(0.78), float3(0.88), odd);
+    } else {
+        c = mix(u.bgTop.rgb, u.bgBottom.rgb, smoothstep(0.0, 1.0, uv.y));
+        float2 d = (uv - float2(0.5, 0.58)) * float2(u.viewport.x / max(u.viewport.y, 1.0), 1.0);
+        c *= 1.0 + u.bgBottom.w * exp(-dot(d, d) * 3.0);
+        // A little noise hides the steps of a smooth 8-bit gradient.
+        float noise = fract(sin(dot(px, float2(12.9898, 78.233))) * 43758.5453);
+        c += (noise - 0.5) / 255.0;
+    }
+    return float4(saturate(c), 1.0);
 }
 
 // MARK: - Contact shadows (one blurred rounded rectangle per body, on the ground)

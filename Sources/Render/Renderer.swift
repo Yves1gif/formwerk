@@ -27,6 +27,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
     private var pointPipeline: MTLRenderPipelineState!
     private var flatPipeline: MTLRenderPipelineState!
     private var shadowPipeline: MTLRenderPipelineState!
+    private var backdropPipeline: MTLRenderPipelineState!
     private var meshPickPipeline: MTLRenderPipelineState!
     private var linePickPipeline: MTLRenderPipelineState!
     private var depthOn: MTLDepthStencilState!
@@ -64,6 +65,13 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
     var onCameraChange: ((Camera) -> Void)?
     var clearColor = MTLClearColor(red: 0.93, green: 0.94, blue: 0.95, alpha: 1) { didSet { requestRedraw() } }
     var gridColor = SIMD4<Float>(0.3, 0.32, 0.36, 1) { didSet { if gridColor != oldValue { requestRedraw() } } }
+
+    /// Working look (edges, grid) or render look (materials, studio reflections, backdrop, no edges).
+    var viewMode: ViewMode = .working { didSet { if viewMode != oldValue { requestRedraw() } } }
+    /// The backdrop of the render look.
+    var background: RenderBackground = .studioLight { didSet { if background != oldValue { requestRedraw() } } }
+    /// True when the next frame uses the render look (the scene can veto it, e.g. while sketching).
+    var usesRenderLook: Bool { viewMode == .render && scene.allowsRenderLook }
 
     /// The camera's turn and tilt, published at most once per displayed frame (for the view cube).
     @Published private(set) var orientation = CameraOrientation()
@@ -138,6 +146,8 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         var lines: LineBatch?
         var overlayLines: LineBatch?
         var fills: [Int: FillBatch] = [:]
+        /// Where the bodies stand and how tall they are together (render look: ground shading).
+        var ground: (z: Float, height: Float)?
     }
     private var sceneCache = SceneCache()
 
@@ -199,6 +209,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         pointPipeline = try pipeline("point_vertex", "point_fragment", blend: true)
         flatPipeline = try pipeline("flat_vertex", "flat_fragment", blend: true)
         shadowPipeline = try pipeline("shadow_vertex", "shadow_fragment", blend: true)
+        backdropPipeline = try pipeline("backdrop_vertex", "backdrop_fragment", blend: false)
         meshPickPipeline = try pipeline("mesh_vertex", "mesh_pick", blend: false, pick: true)
         linePickPipeline = try pipeline("line_vertex", "line_pick", blend: false, pick: true)
 
@@ -430,7 +441,34 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         return true
     }
 
-    private func uniforms() -> GPUUniforms {
+    /// The lowest point of the opaque bodies (at most 0, the print bed) and their height above it.
+    private func ground() -> (z: Float, height: Float) {
+        if let g = sceneCache.ground { return g }
+        var lo = Float.infinity, hi = -Float.infinity
+        for body in scene.bodies where body.alpha >= 1 {
+            guard let b = buffers(for: body), b.boundsMin.x <= b.boundsMax.x else { continue }
+            lo = min(lo, b.boundsMin.z)
+            hi = max(hi, b.boundsMax.z)
+        }
+        let g: (z: Float, height: Float) = lo.isFinite ? (min(0, lo), max(hi - min(0, lo), 1)) : (0, 1)
+        sceneCache.ground = g
+        return g
+    }
+
+    /// `export`: a saved picture (a transparent backdrop is really transparent, not a checkerboard).
+    private func uniforms(pick: Bool = false, export: Bool = false) -> GPUUniforms {
+        var u = baseUniforms()
+        guard usesRenderLook, !pick else { return u }
+        let g = ground()
+        // Bodies get a little darker towards the ground over the lower part of their height.
+        u.look = SIMD4(1, background.ambient, g.z, max(g.height * 0.45, 2))
+        let c = background.gradient
+        u.bgTop = SIMD4(c.top, background == .transparent && !export ? 1 : 0)
+        u.bgBottom = SIMD4(c.bottom, background.glow)
+        return u
+    }
+
+    private func baseUniforms() -> GPUUniforms {
         let vp = camera.viewProjection(size: viewSize).float
         let clip = scene.clipPlane
         return GPUUniforms(viewProj: vp,
@@ -618,7 +656,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         if pick {
             enc.setRenderPipelineState(meshPickPipeline)
             enc.setDepthStencilState(depthOn)
-        } else if body.alpha < 1 {
+        } else if !isOpaque(body) {
             enc.setRenderPipelineState(meshAlphaPipeline)
             enc.setDepthStencilState(depthReadOnly)
         } else {
@@ -627,10 +665,35 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         }
         var bu = GPUBodyUniforms(color: body.color, hoverColor: scene.hoverColor, selectColor: scene.selectColor,
                                  pickBase: PickCode.face(body: i, face: 0), alpha: body.alpha)
+        if usesRenderLook {
+            let m = body.material ?? .standard
+            let c = m.tinted(SIMD3(body.color.x, body.color.y, body.color.z))
+            bu.color = SIMD4(c, body.color.w)
+            bu.material = SIMD4(m.roughness, m.metallic, m.clearcoat, m.sheen)
+            bu.extra.x = m.kind
+        } else if let m = body.material {
+            let h = m.workingHighlight
+            bu.extra = SIMD4(0, 0, h.x, h.y)
+        }
         enc.setFragmentBytes(&bu, length: MemoryLayout<GPUBodyUniforms>.stride, index: 2)
         enc.setVertexBuffer(b.vertices, offset: 0, index: 0)
         enc.drawIndexedPrimitives(type: .triangle, indexCount: b.indexCount, indexType: .uint32,
                                   indexBuffer: b.indices, indexBufferOffset: 0)
+    }
+
+    /// Clear bodies are see-through in the render look only; while modelling they stay solid.
+    private func isOpaque(_ body: RenderScene.Body) -> Bool {
+        if body.alpha < 1 { return false }
+        return !(usesRenderLook && (body.material ?? .standard).opacity < 1)
+    }
+
+    /// The render look's backdrop: one screen-filling triangle, drawn first. A saved picture with a
+    /// transparent backdrop gets none (the clear colour is fully transparent then).
+    private func drawBackdrop(_ enc: MTLRenderCommandEncoder, export: Bool) {
+        if export && background == .transparent { return }
+        enc.setRenderPipelineState(backdropPipeline)
+        enc.setDepthStencilState(depthOff)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     }
 
     /// Soft contact shadows: a blurred footprint under each opaque body, on the ground plane
@@ -647,7 +710,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         // From below the ground there is nothing to cast a shadow on.
         guard camera.eye.z > Double(ground) + 1e-3 else { return }
         let darkBackground = (clearColor.red + clearColor.green + clearColor.blue) / 3 < 0.5
-        let strength: Float = darkBackground ? 0.34 : 0.2
+        let strength: Float = usesRenderLook ? background.shadowStrength : darkBackground ? 0.34 : 0.2
         enc.setRenderPipelineState(shadowPipeline)
         enc.setDepthStencilState(depthReadOnly)
         for f in footprints {
@@ -665,27 +728,31 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         }
     }
 
-    private func encodeScene(_ enc: MTLRenderCommandEncoder, pick: Bool) {
-        var u = uniforms()
+    private func encodeScene(_ enc: MTLRenderCommandEncoder, pick: Bool, export: Bool = false) {
+        var u = uniforms(pick: pick, export: export)
         enc.setVertexBytes(&u, length: MemoryLayout<GPUUniforms>.stride, index: 1)
         enc.setFragmentBytes(&u, length: MemoryLayout<GPUUniforms>.stride, index: 1)
         enc.setFrontFacing(.counterClockwise)
         enc.setCullMode(.none)
+        let renderLook = usesRenderLook && !pick
+        if renderLook { drawBackdrop(enc, export: export) }
 
         // Bodies: opaque ones first, then the ground shadows, then see-through previews on top.
         enc.setDepthBias(1, slopeScale: 1.5, clamp: 0.01)
-        for (i, body) in scene.bodies.enumerated() where pick || body.alpha >= 1 {
+        for (i, body) in scene.bodies.enumerated() where pick || isOpaque(body) {
             drawBody(enc, body, index: i, pick: pick)
         }
         if !pick {
             enc.setDepthBias(0, slopeScale: 0, clamp: 0)
             drawShadows(enc)
             enc.setDepthBias(1, slopeScale: 1.5, clamp: 0.01)
-            for (i, body) in scene.bodies.enumerated() where body.alpha < 1 {
+            for (i, body) in scene.bodies.enumerated() where !isOpaque(body) {
                 drawBody(enc, body, index: i, pick: false)
             }
         }
         enc.setDepthBias(0, slopeScale: 0, clamp: 0)
+        // The render look is the bodies alone: no edges, grid, sketches or handles.
+        if renderLook { return }
 
         // Edges
         enc.setRenderPipelineState(pick ? linePickPipeline : linePipeline)
@@ -736,8 +803,13 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
 
     // MARK: - Offscreen images (thumbnails, self-test)
 
-    /// Renders the current scene into an image of the given pixel size.
-    func renderImage(width: Int, height: Int, pointScale: CGFloat = 2) -> CGImage? {
+    /// Renders the current scene into an image of the given pixel size (4× MSAA).
+    /// - `pointScale`: pixels per point; line widths follow it, the framing is `width / pointScale` points wide.
+    /// - `transparent`: nothing behind the model (alpha 0, premultiplied). In the render look this is also
+    ///   what `background == .transparent` saves; in the working look it additionally hides the grid.
+    /// - `clean`: for pictures to keep: no hover/selection colours, no sketch overlays or handles.
+    func renderImage(width: Int, height: Int, pointScale: CGFloat = 2, transparent: Bool = false, clean: Bool = false) -> CGImage? {
+        guard width > 0, height > 0 else { return nil }
         // Without a view nothing advances camera transitions: catch up so the image shows where they lead.
         advanceMotion(to: CACurrentMediaTime())
         let savedSize = viewSize, savedScale = pixelScale
@@ -745,12 +817,37 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         pixelScale = pointScale
         defer { viewSize = savedSize; pixelScale = savedScale }
 
+        let savedBackground = background
+        if transparent { background = .transparent }
+        let seeThrough = transparent || (usesRenderLook && background == .transparent)
+        let savedScene: RenderScene? = clean || seeThrough ? scene : nil
+        if clean || seeThrough {
+            var s = scene
+            if clean {
+                for i in s.bodies.indices {
+                    s.bodies[i].faceStates = [UInt8](repeating: 0, count: s.bodies[i].faceStates.count)
+                    s.bodies[i].edgeStates = [:]
+                }
+                s.overlayLines = []
+                s.overlayPoints = []
+            }
+            if seeThrough { s.showGrid = false }
+            scene = s
+        }
+        defer {
+            if let savedScene { scene = savedScene }
+            background = savedBackground
+        }
+
+        // On Apple GPUs the multisampled colour and depth only live in tile memory: a 4K picture then
+        // needs about 250 MB less, which matters on a 3 GB iPad.
+        let tileOnly = device.supportsFamily(.apple4)
         func texture(_ format: MTLPixelFormat, samples: Int, usage: MTLTextureUsage, shared: Bool = false) -> MTLTexture? {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false)
             d.textureType = samples > 1 ? .type2DMultisample : .type2D
             d.sampleCount = samples
             d.usage = usage
-            d.storageMode = shared ? .shared : .private
+            d.storageMode = shared ? .shared : (samples > 1 && tileOnly) ? .memoryless : .private
             return device.makeTexture(descriptor: d)
         }
         #if os(macOS)
@@ -766,14 +863,14 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         pass.colorAttachments[0].texture = msaa
         pass.colorAttachments[0].resolveTexture = resolve
         pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].clearColor = clearColor
+        pass.colorAttachments[0].clearColor = seeThrough ? MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) : clearColor
         pass.colorAttachments[0].storeAction = .multisampleResolve
         pass.depthAttachment.texture = depth
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.clearDepth = 1
         pass.depthAttachment.storeAction = .dontCare
         guard let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        encodeScene(enc, pick: false)
+        encodeScene(enc, pick: false, export: true)
         enc.endEncoding()
         let bytesPerRow = width * 4
         guard let out = device.makeBuffer(length: bytesPerRow * height, options: .storageModeShared),
@@ -784,6 +881,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         blit.endEncoding()
         cmd.commit()
         cmd.waitUntilCompleted()
+        guard cmd.status == .completed else { return nil }  // e.g. out of memory at a very large size
         let data = Data(bytes: out.contents(), count: bytesPerRow * height)
         guard let provider = CGDataProvider(data: data as CFData) else { return nil }
         return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bytesPerRow,

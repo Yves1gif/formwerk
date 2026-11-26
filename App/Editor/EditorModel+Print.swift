@@ -62,7 +62,7 @@ extension EditorModel {
                                color: Palette.bodies[styles[i].colorIndex % Palette.bodies.count])
                 }
                 if format == .usdz {
-                    try USDZExport.write(exportBodies, to: url)
+                    try USDZExport.write(exportBodies, materials: styles.map(\.renderMaterial), to: url)
                     return .success(url)
                 }
                 let data: Data = switch format {

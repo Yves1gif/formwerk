@@ -235,6 +235,21 @@ enum Kernel {
         try run { fw_revolve(profile.ptr, axisOrigin.fw, axis.fw, angle, $0) }
     }
 
+    /// Sweeps a profile face along a path of connected lines and arcs lying on `plane` (given end to end).
+    static func sweep(_ profile: Shape, along path: [RegionSegment], on plane: Plane) throws -> Shape {
+        let segs = path.map(\.fw)
+        return try run { fw_sweep(profile.ptr, plane.fw, segs, Int32(segs.count), $0) }
+    }
+
+    /// Blends the outer outlines of planar faces, in order, into one solid.
+    /// `ruled` = straight sides; otherwise one smooth surface (the same thing with only two sections).
+    static func loft(_ sections: [Shape], ruled: Bool = false) throws -> Shape {
+        let ptrs: [OpaquePointer?] = sections.map { $0.ptr }
+        return try ptrs.withUnsafeBufferPointer { buf in
+            try run { fw_loft(buf.baseAddress, Int32(sections.count), ruled, $0) }
+        }
+    }
+
     enum BoolOp: Int32 { case union = 0, cut = 1, intersect = 2 }
 
     static func boolean(_ a: Shape, _ b: Shape, _ op: BoolOp) throws -> Shape {

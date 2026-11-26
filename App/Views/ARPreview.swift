@@ -14,7 +14,7 @@ extension EditorModel {
                 ExportBody(name: "Body\(i + 1)", mesh: b.shape.mesh(linear: 0.05, angular: 0.3),
                            color: Palette.bodies[styles[i].colorIndex % Palette.bodies.count])
             }
-            return (try? USDZExport.write(export, to: url)) != nil ? url : nil
+            return (try? USDZExport.write(export, materials: styles.map(\.renderMaterial), to: url)) != nil ? url : nil
         }) { [weak self] url in
             if url == nil { self?.show(String(localized: "Couldn't make the AR file."), kind: .error) }
             completion(url)

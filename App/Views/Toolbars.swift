@@ -19,11 +19,13 @@ struct ToolRail: View {
                 toolButton(.cylinder)
                 toolButton(.text)
                 Divider()
-                Button("Import STEP…", systemImage: "square.and.arrow.down") { showImport = true }
+                Button("Import…", systemImage: "square.and.arrow.down") { showImport = true }
             }
             RailMenu(title: "Modify", icon: "wand.and.rays") {
                 toolButton(.extrude)
                 toolButton(.revolve)
+                toolButton(.sweep)
+                toolButton(.loft)
                 toolButton(.pushPull)
                 Divider()
                 toolButton(.fillet)
@@ -263,6 +265,13 @@ struct ContextBar: View {
         if !regions.isEmpty {
             out.append(Action(id: "ext", title: "Extrude", icon: ToolKind.extrude.icon, prominent: true) { model.start(.extrude) })
             out.append(Action(id: "rev", title: "Revolve", icon: ToolKind.revolve.icon) { model.start(.revolve) })
+            // Only when they can work: a path or a second shape in another sketch.
+            if model.canSweepSelection {
+                out.append(Action(id: "swp", title: "Sweep", icon: ToolKind.sweep.icon) { model.start(.sweep) })
+            }
+            if model.canLoftSelection {
+                out.append(Action(id: "loft", title: "Loft", icon: ToolKind.loft.icon) { model.start(.loft) })
+            }
             if let sid = regions.first?.0 {
                 out.append(Action(id: "edit", title: "Edit Sketch", icon: "pencil") { model.editSketch(sid) })
             }

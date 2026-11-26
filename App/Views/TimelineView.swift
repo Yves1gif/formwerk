@@ -175,6 +175,8 @@ struct TimelineView: View {
         case .importBody: "square.and.arrow.down"
         case .deleteBody: "trash"
         case .split: ToolKind.split.icon
+        case .sweep: ToolKind.sweep.icon
+        case .loft: ToolKind.loft.icon
         }
     }
 }
@@ -199,6 +201,8 @@ enum FeatureNames {
         case .importBody: String(localized: "Import")
         case .deleteBody: String(localized: "Delete")
         case .split: String(localized: "Split")
+        case .sweep: String(localized: "Sweep")
+        case .loft: String(localized: "Loft")
         }
     }
 }
@@ -299,11 +303,22 @@ struct BodyList: View {
                 ForEach(Array(model.output.bodies.enumerated()), id: \.element.id) { i, b in
                     let style = model.design.style(b.id)
                     let c = Palette.bodies[style.colorIndex % Palette.bodies.count]
+                    let material = style.renderMaterial ?? .standard
                     HStack {
-                        Circle().fill(Color(red: Double(c.x), green: Double(c.y), blue: Double(c.z))).frame(width: 14, height: 14)
-                        Text(style.name ?? String(localized: "Body \(i + 1)"))
+                        // The dot shows colour and material together (matte, glossy, metal …).
+                        MaterialSwatch(material: material, color: c, size: 18)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(style.name ?? String(localized: "Body \(i + 1)"))
+                            Text(Format.number(b.props.volume / 1000, digits: 1) + " cm³").font(.caption).foregroundStyle(.secondary)
+                        }
                         Spacer()
-                        Text(Format.number(b.props.volume / 1000, digits: 1) + " cm³").font(.caption).foregroundStyle(.secondary)
+                        Picker("Material", selection: Binding(get: { material },
+                                                              set: { model.setRenderMaterial($0, for: [b.id]) })) {
+                            ForEach(RenderMaterial.allCases) { m in Text(m.title).tag(m) }
+                        }
+                        .pickerStyle(.menu)
+                        .labelsHidden()
+                        .fixedSize()
                         Button {
                             withAnimation(Theme.Motion.snappy) { model.toggleHidden(b.id) }
                         } label: {

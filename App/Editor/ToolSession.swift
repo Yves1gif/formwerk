@@ -2,13 +2,15 @@ import simd
 import SwiftUI
 
 enum ToolKind: String, Identifiable, CaseIterable {
-    case extrude, revolve, pushPull, fillet, chamfer, shell, hole, move, mirror, pattern, text, combine, split, box, cylinder, measure
+    case extrude, revolve, sweep, loft, pushPull, fillet, chamfer, shell, hole, move, mirror, pattern, text, combine, split, box, cylinder, measure
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
         switch self {
         case .extrude: "Extrude"
         case .revolve: "Revolve"
+        case .sweep: "Sweep along a path"
+        case .loft: "Blend between shapes"
         case .pushPull: "Push/Pull"
         case .fillet: "Fillet"
         case .chamfer: "Chamfer"
@@ -30,6 +32,8 @@ enum ToolKind: String, Identifiable, CaseIterable {
         switch self {
         case .extrude: "square.stack.3d.up"
         case .revolve: "arrow.triangle.2.circlepath"
+        case .sweep: "point.topleft.down.to.point.bottomright.curvepath"
+        case .loft: "pyramid"
         case .pushPull: "arrow.up.and.down.square"
         case .fillet: "square.on.circle"
         case .chamfer: "skew"
@@ -52,6 +56,8 @@ enum ToolKind: String, Identifiable, CaseIterable {
         switch self {
         case .extrude: "Drag the arrow or type the height. Tap more areas to add them."
         case .revolve: "Spins the area around an axis. Pick a sketch line as axis, or use the sketch's vertical axis."
+        case .sweep: "Tap the path: a line or curve in another sketch. One tap takes the whole connected path."
+        case .loft: "Tap the next shapes, each on its own plane. They are blended into one body."
         case .pushPull: "Drag the arrow: out adds material, in removes it."
         case .fillet: "Tap more edges to round them too."
         case .chamfer: "Tap more edges to bevel them too."
@@ -82,6 +88,16 @@ struct ToolSession {
     var picks: [Selection] = []
 
     var featureID: UUID { editing ?? feature.id }
+
+    /// Sweep and Loft need more taps before there is anything to build: a path, or a second shape.
+    /// Until then the panel shows the hint instead of an error.
+    var isWaitingForPicks: Bool {
+        switch feature.operation {
+        case .sweep(let s): s.pathCurves.isEmpty
+        case .loft(let l): l.sections.count < 2
+        default: false
+        }
+    }
 }
 
 /// A draggable arrow in the 3D view.

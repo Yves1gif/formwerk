@@ -87,8 +87,108 @@ extension EditorModel: ViewportInput {
 
     // MARK: - Taps while a tool is open
 
+    /// Sketches that can be tapped while Sweep or Loft is open: the visible ones plus the tool's own.
+    private func pickableSketches(for t: ToolSession) -> [UUID] {
+        var ids = visibleSketches()
+        var own: [UUID] = []
+        switch t.feature.operation {
+        case .sweep(let sw): own = [sw.sketch, sw.pathSketch]
+        case .loft(let l): own = l.sections.map(\.sketch)
+        default: break
+        }
+        for id in own where !ids.contains(id) && output.sketches[id] != nil { ids.append(id) }
+        return ids
+    }
+
+    /// The sketch curve (line, arc or circle) closest to a tap, measured on screen so it works from any angle.
+    private func sketchCurveHit(_ p: CGPoint, in sketches: [UUID]) -> (sketch: UUID, curve: Int)? {
+        guard let renderer else { return nil }
+        let size = renderer.viewSize
+        var best: (UUID, Int, Double)? = nil
+        for id in sketches {
+            guard let built = output.sketches[id], let sk = design.feature(id)?.sketch?.sketch else { continue }
+            for c in sk.curves {
+                let pts = sk.polyline(c, segments: 32).compactMap { renderer.camera.project(built.plane.world($0), size: size) }
+                guard pts.count > 1 else { continue }
+                for k in 0..<(pts.count - 1) {
+                    let a = pts[k], b = pts[k + 1]
+                    let dx = Double(b.x - a.x), dy = Double(b.y - a.y)
+                    let px = Double(p.x - a.x), py = Double(p.y - a.y)
+                    let u = max(0, min(1, (px * dx + py * dy) / max(dx * dx + dy * dy, 1e-9)))
+                    let dist = hypot(px - dx * u, py - dy * u)
+                    if dist < 16, best == nil || dist < best!.2 { best = (id, c.id, dist) }
+                }
+            }
+        }
+        return best.map { ($0.0, $0.1) }
+    }
+
+    /// The sketch area under a tap, nearest to the eye. Bodies don't block it: while Sweep or Loft is open
+    /// the preview body often covers the very areas that still need tapping.
+    private func sketchRegionHit(_ p: CGPoint, in sketches: [UUID]) -> (sketch: UUID, region: SketchRegion)? {
+        guard let renderer else { return nil }
+        let (o, d) = renderer.camera.ray(at: p, size: renderer.viewSize)
+        var best: (UUID, SketchRegion, Double)? = nil
+        for id in sketches {
+            guard let built = output.sketches[id], let t = built.plane.intersect(rayOrigin: o, rayDir: d) else { continue }
+            let q = built.plane.local(o + d * t)
+            if let r = built.regions.filter({ $0.contains(q) }).min(by: { $0.area < $1.area }), best == nil || t < best!.2 {
+                best = (id, r, t)
+            }
+        }
+        return best.map { ($0.0, $0.1) }
+    }
+
+    private func sweepTap(_ t: ToolSession, _ sw: SweepFeature, at p: CGPoint) {
+        let sketches = pickableSketches(for: t)
+        // 1. A curve of another sketch: it and everything connected to it become the path.
+        if let hit = sketchCurveHit(p, in: sketches.filter { $0 != sw.sketch }),
+           let sk = design.feature(hit.sketch)?.sketch?.sketch {
+            var n = sw
+            n.pathSketch = hit.sketch
+            n.pathCurves = SweepPath.connected(to: hit.curve, in: sk)
+            updateTool { $0.feature.operation = .sweep(n) }
+            return
+        }
+        // 2. A closed area: add or remove it in the shape's sketch, or switch to a shape in another sketch.
+        if let hit = sketchRegionHit(p, in: sketches) {
+            var n = sw
+            if hit.sketch == sw.sketch {
+                if let k = n.regionSeeds.firstIndex(where: { hit.region.contains($0) }) {
+                    if n.regionSeeds.count > 1 { n.regionSeeds.remove(at: k) }
+                } else { n.regionSeeds.append(hit.region.samplePoint) }
+            } else if hit.sketch != sw.pathSketch || sw.pathCurves.isEmpty {
+                n.sketch = hit.sketch
+                n.regionSeeds = [hit.region.samplePoint]
+            }
+            updateTool { $0.feature.operation = .sweep(n) }
+            return
+        }
+        // 3. A curve of the shape's own sketch can't be the path: it lies flat in the shape's plane.
+        if sketchCurveHit(p, in: [sw.sketch]) != nil {
+            show(String(localized: "Draw the path in its own sketch, on a plane that crosses this one."))
+        }
+    }
+
+    private func loftTap(_ t: ToolSession, _ loft: LoftFeature, at p: CGPoint) {
+        guard let hit = sketchRegionHit(p, in: pickableSketches(for: t)) else { return }
+        var n = loft
+        if let k = n.sections.firstIndex(where: { $0.sketch == hit.sketch && hit.region.contains($0.seed) }) {
+            // Tapping a chosen shape again takes it out.
+            if n.sections.count > 1 { n.sections.remove(at: k) }
+        } else if let k = n.sections.firstIndex(where: { $0.sketch == hit.sketch }) {
+            // One shape per sketch: another area of the same sketch replaces it.
+            n.sections[k].seed = hit.region.samplePoint
+        } else {
+            n.sections.append(LoftFeature.Section(sketch: hit.sketch, seed: hit.region.samplePoint))
+        }
+        updateTool { $0.feature.operation = .loft(n) }
+    }
+
     private func toolTap(_ t: ToolSession, at p: CGPoint, extend: Bool) {
         if t.kind == .measure { measureTap(p); return }
+        if case .sweep(let sw) = t.feature.operation { sweepTap(t, sw, at: p); return }
+        if case .loft(let l) = t.feature.operation { loftTap(t, l, at: p); return }
         if t.kind == .extrude || t.kind == .revolve, let hit = sketchHit(p), case .region(let sid, let i) = hit,
            let built = output.sketches[sid], i < built.regions.count {
             let seed = built.regions[i].samplePoint
@@ -287,6 +387,8 @@ extension EditorModel: ViewportInput {
         func addTool(_ k: ToolKind) { add(localizedName(k), k.icon) { self.start(k) } }
         if let sid = selectedRegions.first?.0 {
             addTool(.extrude); addTool(.revolve)
+            if canSweepSelection { addTool(.sweep) }
+            if canLoftSelection { addTool(.loft) }
             add(String(localized: "Edit Sketch"), "pencil") { self.editSketch(sid) }
             return out
         }
@@ -394,6 +496,8 @@ extension EditorModel: ViewportInput {
         switch f.operation {
         case .extrude: .extrude
         case .revolve: .revolve
+        case .sweep: .sweep
+        case .loft: .loft
         case .pushPull: .pushPull
         case .fillet: .fillet
         case .chamfer: .chamfer

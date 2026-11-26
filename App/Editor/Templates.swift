@@ -369,6 +369,92 @@ enum Templates {
         return d
     }
 
+    // MARK: - Drawer handle (sweep)
+
+    /// A drawer handle with 96 mm between its screws (the common furniture spacing), 42 mm tall:
+    /// a 12 × 14 mm bar with bevelled edges, swept along a U-shaped path with 10 mm bends.
+    /// Each leg has a 3.3 mm hole, 10 mm deep, that an M4 screw cuts its own thread into.
+    /// Prints lying on its side, without supports.
+    static func drawerHandle() -> Design {
+        var d = Design()
+        // The bar's cross-section on the ground plane, centred where the path starts.
+        var sk = Sketch()
+        let w = 6.0, h = 7.0, c = 2.0
+        polygon(&sk, [Vec2(-w + c, -h), Vec2(w - c, -h), Vec2(w, -h + c), Vec2(w, h - c),
+                      Vec2(w - c, h), Vec2(-w + c, h), Vec2(-w, h - c), Vec2(-w, -h + c)])
+        let shape = Feature(name: "Sketch 1", operation: .sketch(SketchFeature(plane: .origin(.xy, offset: 0), sketch: sk)))
+        d.features.append(shape)
+
+        // The path on the front plane: up, round the corner, across, round the corner, down.
+        var ps = Sketch()
+        let spacing = 96.0, rise = 35.0, bend = 10.0
+        let p0 = ps.addPoint(Vec2(0, 0)), p1 = ps.addPoint(Vec2(0, rise - bend))
+        let c1 = ps.addPoint(Vec2(bend, rise - bend)), p2 = ps.addPoint(Vec2(bend, rise))
+        let p3 = ps.addPoint(Vec2(spacing - bend, rise)), c2 = ps.addPoint(Vec2(spacing - bend, rise - bend))
+        let p4 = ps.addPoint(Vec2(spacing, rise - bend)), p5 = ps.addPoint(Vec2(spacing, 0))
+        var path = [ps.addLine(p0, p1)]
+        path.append(ps.addArc(center: c1, start: p2, end: p1))   // arcs run counter-clockwise
+        path.append(ps.addLine(p2, p3))
+        path.append(ps.addArc(center: c2, start: p4, end: p3))
+        path.append(ps.addLine(p4, p5))
+        let pathSketch = Feature(name: "Sketch 2", operation: .sketch(SketchFeature(plane: .origin(.xz, offset: 0), sketch: ps)))
+        d.features.append(pathSketch)
+
+        let sweep = Feature(name: "Sweep 1", operation: .sweep(SweepFeature(
+            sketch: shape.id, regionSeeds: [Vec2(0, 0)], pathSketch: pathSketch.id, pathCurves: path)))
+        d.features.append(sweep)
+        let body = sweep.id.uuidString
+
+        // Screw holes from below, one per leg. The legs' end faces look down, so their sketch Y runs to −Y.
+        let area = 4 * w * h - 2 * c * c
+        for (n, x) in [(1, 0.0), (2, spacing)] {
+            let foot = FaceRef(body: body, kind: 0, centroid: Vec3(x, 0, 0), normal: Vec3(0, 0, -1), area: area)
+            var hole = HoleFeature(face: foot, positions: [Vec2(x, 0)], depth: 10)
+            hole.apply(PrintThread(size: "M4", kind: .screwCutsThread))
+            d.features.append(Feature(name: "Hole \(n)", operation: .hole(hole)))
+        }
+        return d
+    }
+
+    // MARK: - Vase (loft)
+
+    /// A vase, 130 mm tall with 2 mm walls: a hexagon foot blends into a wide round belly and a narrower
+    /// round neck. Each sketch holds the outer and the inner outline, so the blend comes out hollow;
+    /// a 2 mm floor closes the bottom.
+    /// Not in the template list yet: it needs a real test run first (see SweepLoftTests).
+    static func vase() -> Design {
+        var d = Design()
+        // Foot: hexagons, corners on the X axis (where the circles above have their start point).
+        var foot = Sketch()
+        polygon(&foot, hexagon(apothem: 30))
+        polygon(&foot, hexagon(apothem: 28))
+        let footSketch = Feature(name: "Sketch 1", operation: .sketch(SketchFeature(plane: .origin(.xy, offset: 0), sketch: foot)))
+        d.features.append(footSketch)
+        func rings(_ outer: Double, at height: Double, name: String) -> Feature {
+            var sk = Sketch()
+            let a = sk.addCircle(center: Sketch.originID, radius: outer)
+            let b = sk.addCircle(center: Sketch.originID, radius: outer - 2)
+            sk.addConstraint(.diameter, [a], value: outer * 2)
+            sk.addConstraint(.diameter, [b], value: (outer - 2) * 2)
+            return Feature(name: name, operation: .sketch(SketchFeature(plane: .origin(.xy, offset: height), sketch: sk)))
+        }
+        let belly = rings(44, at: 70, name: "Sketch 2")
+        let neck = rings(27, at: 130, name: "Sketch 3")
+        d.features.append(belly)
+        d.features.append(neck)
+        // The seeds lie in the wall, between the outer and the inner outline.
+        let loft = Feature(name: "Loft 1", operation: .loft(LoftFeature(sections: [
+            LoftFeature.Section(sketch: footSketch.id, seed: Vec2(0, 29)),
+            LoftFeature.Section(sketch: belly.id, seed: Vec2(43, 0)),
+            LoftFeature.Section(sketch: neck.id, seed: Vec2(26, 0)),
+        ])))
+        d.features.append(loft)
+        // Floor: the whole foot (wall ring and the inside), 2 mm up, joined to the wall.
+        d.features.append(Feature(name: "Extrude 1", operation: .extrude(ExtrudeFeature(
+            sketch: footSketch.id, regionSeeds: [Vec2(0, 0), Vec2(0, 29)], distance: 2, mode: .join, target: loft.id.uuidString))))
+        return d
+    }
+
     // MARK: - Helpers
 
     /// A closed outline of straight lines through `points`, in order.

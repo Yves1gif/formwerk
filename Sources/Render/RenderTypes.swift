@@ -14,6 +14,13 @@ struct GPUUniforms {
     var viewport: SIMD2<Float>
     var clipOn: Float
     var pixelScale: Float
+    /// x: 1 = render look (0 = working look), y: how bright the studio is, z: ground height,
+    /// w: height over which bodies get a little darker towards the ground.
+    var look: SIMD4<Float> = SIMD4(0, 1, 0, 1)
+    /// Backdrop gradient, top: rgb, w = 1 draws a checkerboard instead ("transparent" on screen).
+    var bgTop: SIMD4<Float> = .zero
+    /// Backdrop gradient, bottom: rgb, w = strength of the soft bright spot behind the model.
+    var bgBottom: SIMD4<Float> = .zero
 }
 
 struct GPUMeshVertex {
@@ -29,6 +36,11 @@ struct GPUBodyUniforms {
     var pickBase: UInt32
     var alpha: Float
     var pad: SIMD2<Float> = .zero
+    /// Render look: roughness, metallic, clearcoat, sheen.
+    var material = SIMD4<Float>(0.62, 0, 0, 0)
+    /// x: shader variant (0 plain, 1 wood grain, 2 clear), y: unused,
+    /// z, w: sharpness and strength of the working look's highlight.
+    var extra = SIMD4<Float>(0, 0, 48, 0.16)
 }
 
 struct GPULineSegment {
@@ -91,6 +103,8 @@ struct RenderScene {
         /// Edge index → 0 normal, 1 hover, 2 selected.
         var edgeStates: [Int32: UInt8]
         var pickable = true
+        /// What the body is made of (render look; the working look only adapts its highlight). nil = none chosen.
+        var material: RenderMaterial? = nil
     }
 
     var bodies: [Body] = []
@@ -106,6 +120,9 @@ struct RenderScene {
     var gridPlane: Plane = .xy
     /// Soft contact shadows under opaque bodies on the ground (z = 0, or lower if a body reaches below).
     var showShadows = true
+    /// False while sketching, using a tool or checking for print: the view then keeps the working look
+    /// (edges, grid, highlights) even if the render look is switched on.
+    var allowsRenderLook = true
     var edgeColor = SIMD4<Float>(0.13, 0.14, 0.17, 1)
     /// Werk Blue for "you could pick this", Signal Orange for "picked" (design system).
     var hoverColor = SIMD4<Float>(0.12, 0.37, 0.84, 1)

@@ -54,7 +54,7 @@ struct FormwerkApp: App {
 }
 
 enum TemplateKind: String, CaseIterable, Identifiable {
-    case keychain, box, bracket, pot, stand, hook, coaster, comb
+    case keychain, box, bracket, pot, stand, hook, coaster, comb, handle
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
@@ -67,6 +67,7 @@ enum TemplateKind: String, CaseIterable, Identifiable {
         case .hook: "Wall hook"
         case .coaster: "Hex coaster"
         case .comb: "Cable comb"
+        case .handle: "Drawer handle"
         }
     }
 
@@ -80,6 +81,7 @@ enum TemplateKind: String, CaseIterable, Identifiable {
         case .hook: Templates.wallHook()
         case .coaster: Templates.hexCoaster()
         case .comb: Templates.cableComb()
+        case .handle: Templates.drawerHandle()
         }
     }
 }
@@ -106,6 +108,8 @@ struct FormwerkCommands: Commands {
             Divider()
             Button("Extrude") { model?.start(.extrude) }.keyboardShortcut("e", modifiers: [.command, .shift])
             Button("Revolve") { model?.start(.revolve) }
+            Button("Sweep along a path") { model?.start(.sweep) }
+            Button("Blend between shapes") { model?.start(.loft) }
             Button("Push/Pull") { model?.start(.pushPull) }
             Button("Fillet") { model?.start(.fillet) }.keyboardShortcut("f", modifiers: [.command, .shift])
             Button("Chamfer") { model?.start(.chamfer) }

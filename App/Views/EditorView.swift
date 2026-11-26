@@ -15,7 +15,9 @@ struct EditorView: View {
     @State private var showImport = false
     @State private var showWelcome = false
     @State private var showBodies = false
-    @State private var tutorialStep: TutorialStep?
+    @State private var showRender = false
+    @State private var tutorial: TutorialRun?
+    @State private var showTutorials = false
     @State private var startTutorialAfterWelcome = false
     /// The "made for iPhone Duo" note shows once; after that Formwerk simply runs in the phone layout.
     @AppStorage("smallPhoneNoticeSeen") private var smallPhoneNoticeSeen = false
@@ -84,19 +86,24 @@ struct EditorView: View {
             model.undoManager = undoManager
             updateColors()
             if ScreenshotMode.current == .tutorial {
-                tutorialStep = .sketch
+                tutorial = .start(.firstPart, in: model)
             } else if let shot = ScreenshotMode.current {
                 prepareWhenBuilt(shot)
             } else if !welcomeSeen {
                 showWelcome = true
             } else if !tutorialDone && model.design.features.isEmpty {
-                tutorialStep = .sketch
+                tutorial = .start(.firstPart, in: model)
             }
         }
         .onChange(of: undoManager) { _, u in model.undoManager = u }
         .onChange(of: colorScheme) { _, _ in updateColors() }
         .focusedSceneObject(model)
         .toolbar { toolbarContent }
+        .sheet(isPresented: $showTutorials) {
+            TutorialPicker(designIsEmpty: model.design.features.isEmpty) { t in
+                withAnimation(Theme.Motion.snappy) { tutorial = .start(t, in: model) }
+            }
+        }
         .sheet(isPresented: $showPrint, onDismiss: { model.endPrintCheck() }) {
             PrintSheet(model: model)
         }
@@ -104,7 +111,7 @@ struct EditorView: View {
             welcomeSeen = true
             if startTutorialAfterWelcome {
                 startTutorialAfterWelcome = false
-                withAnimation(Theme.Motion.snappy) { tutorialStep = .sketch }
+                withAnimation(Theme.Motion.snappy) { tutorial = .start(.firstPart, in: model) }
             }
         }) {
             WelcomeView { startTutorial in
@@ -122,8 +129,8 @@ struct EditorView: View {
         }
         .fullScreenCover(item: $arFile) { f in ARQuickLookView(url: f.url).ignoresSafeArea() }
         #endif
-        .fileImporter(isPresented: $showImport, allowedContentTypes: UTType.stepFiles) { result in
-            if case .success(let url) = result { model.importSTEP(url) }
+        .fileImporter(isPresented: $showImport, allowedContentTypes: UTType.importableFiles) { result in
+            if case .success(let url) = result { model.importFile(url) }
         }
         #if os(iOS)
         .toolbarRole(.editor)
@@ -194,7 +201,7 @@ struct EditorView: View {
                 if let toast = model.toast {
                     ToastView(toast: toast).transition(Theme.Motion.slide(from: .bottom))
                 }
-                TutorialCoach(model: model, step: $tutorialStep, printShown: showPrint)
+                TutorialCoach(model: model, run: $tutorial, printShown: showPrint)
                 ContextBar(model: model)
                 if model.sketch == nil {
                     TimelineView(model: model)
@@ -220,7 +227,7 @@ struct EditorView: View {
             if let toast = model.toast {
                 ToastView(toast: toast).transition(Theme.Motion.slide(from: .bottom))
             }
-            TutorialCoach(model: model, step: $tutorialStep, printShown: showPrint)
+            TutorialCoach(model: model, run: $tutorial, printShown: showPrint)
             if showsInspector {
                 ScrollView { Inspector(model: model) }
                     .frame(maxHeight: 260)
@@ -265,7 +272,7 @@ struct EditorView: View {
                 Picker("Units", selection: Binding(get: { model.design.unit }, set: { model.setUnit($0) })) {
                     ForEach(LengthUnit.allCases) { u in Text(u.symbol).tag(u) }
                 }
-                Button("Tutorial", systemImage: "graduationcap") { withAnimation(Theme.Motion.snappy) { tutorialStep = .sketch } }
+                Button("Tutorials", systemImage: "graduationcap") { showTutorials = true }
                 Button("Help", systemImage: "questionmark.circle") { showWelcome = true }
                 #if os(iOS)
                 Button("Pencil, Mouse & Keyboard", systemImage: "applepencil") { showInputSettings = true }
@@ -279,8 +286,11 @@ struct EditorView: View {
             } label: {
                 Label("View", systemImage: "eye")
             }
+            Button { showRender = true } label: { Label("Render", systemImage: "camera.aperture") }
+                .popover(isPresented: $showRender) { RenderPanel(model: model) }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
             Button { showBodies.toggle() } label: { Label("Bodies", systemImage: "square.stack.3d.up") }
-                .popover(isPresented: $showBodies) { BodyList(model: model).frame(minWidth: 280, minHeight: 200) }
+                .popover(isPresented: $showBodies) { BodyList(model: model).frame(minWidth: 340, minHeight: 200) }
             Button {
                 model.runPrintCheck()
                 showPrint = true
@@ -362,7 +372,7 @@ struct EmptyDesignCard: View {
             HStack(spacing: Theme.Space.xs) {
                 startButton("Sketch", icon: "pencil.and.outline", prominent: true) { model.startSketch() }
                 startButton("Box", icon: "cube") { model.start(.box) }
-                startButton("Import STEP", icon: "square.and.arrow.down") { showImport = true }
+                startButton("Import", icon: "square.and.arrow.down") { showImport = true }
             }
         }
         .frame(maxWidth: 500)

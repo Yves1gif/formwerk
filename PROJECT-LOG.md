@@ -236,3 +236,21 @@ User: "what is still missing… /design, Apple design language, must feel premiu
 - inertia
 - the view cube
 - the insert diameter for M8 (9.7 mm, from memory)
+
+## 2026-11-26: mesh import, sweep/loft, materials + render view, 5 tutorials (built, not tested)
+User: "what's good / what doesn't work… Blender for iPad de facto" → agreed scope: Formwerk stays CAD and gets the four Blender-like pieces makers need; sculpting/animation at the earliest in a version 2. Then: "build the 4 things, upload to TestFlight, prepare everything for release; I submit; manual release."
+- **STL/3MF import** (`Sources/Print/MeshImport.swift`, `Sources/Kernel/FWMesh.*`): meshes become real solids stored like a STEP import (BREP in `importedShapes`), so every tool works on them and the file format is unchanged.
+  - Own vertex welding and winding repair instead of sewing (sewing only for open parts up to 20k triangles); coplanar triangles are merged into flat faces (`ShapeUpgrade_UnifySameDomain`).
+  - 3MF: units, several objects, build transforms, Bambu/MakerWorld `p:path` sub-files; own zip reader with deflate.
+  - Limit: **100,000 triangles** (estimate: more would be too slow/heavy on older iPads; one constant). Open meshes import with a warning toast.
+  - Not handled: Bambu modifier/negative parts (they import as extra bodies), Zip64.
+- **Sweep** (profile along a path from another sketch; `MakePipe`, or `MakePipeShell` with mitred corners for sharp paths) and **Loft** (`ThruSections`; smooth/straight from 3 shapes on; sections sorted by height). New `Operation` cases `sweep`/`loft`; old files decode unchanged.
+  - Rejected: path in the same sketch as the profile (geometrically impossible), 3D paths.
+  - New template "Drawer handle". A vase template is written but not listed until the smooth loft is proven by tests.
+- **Materials + render view**: 8 material presets per body (optional `BodyStyle.material`), a Render look (PBR GGX, procedural studio reflections, no edges/grid), 4 backdrops incl. transparent, "Save picture" up to 4K. USDZ export carries the material.
+  - Rejected for A12 performance: SSAO, shadow maps, anisotropic metal, refraction, floor reflections. Everything stays in the single MSAA pass.
+  - Risk: the shaders are compiled at runtime; an MSL error would make the 3D view fail to start. Must be checked on first launch.
+- **Tutorials**: generalised engine (`Tutorial`, `TutorialRun`, result-based checks against a baseline, passable steps, a "skip this step" button) and five lessons: first part, keychain, phone stand, box with lid, wall hook. Picker under View → Tutorials.
+  - Plant pot dropped: revolve needs a half profile + axis (hard to explain in a card) and Pattern copies bodies, not holes.
+  - Tutorials start in the current design (the baseline makes that work); "start in a new design" is not built.
+- 533 strings × 15 languages. Mac, iOS and the test target compile. **Nothing has been run**: 60+ new unit tests (mesh, sweep/loft, sketch edit) are waiting.

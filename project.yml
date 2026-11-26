@@ -130,6 +130,7 @@ targets:
       - path: Tests/FormwerkTests
       - path: Sources
         excludes: ["Render/**"]
+      - path: Sources/Render/RenderMaterial.swift
       - path: App/Editor/Templates.swift
     dependencies:
       - framework: Vendor/OCCT/OCCT.xcframework

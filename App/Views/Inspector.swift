@@ -194,7 +194,9 @@ struct ToolPanel: View {
             Text(tool.kind.hint).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             fields
             switch tool.status {
-            case .error(let m): StatusLabel(verbatim: m, icon: "xmark.octagon.fill", tint: Theme.problem)
+            case .error(let m):
+                // Sweep and Loft start out unfinished (no path, one shape): the hint above says what to tap.
+                if !tool.isWaitingForPicks { StatusLabel(verbatim: m, icon: "xmark.octagon.fill", tint: Theme.problem) }
             case .warning(let m): StatusLabel(verbatim: m, icon: "exclamationmark.triangle.fill", tint: Theme.caution)
             case .ok: EmptyView()
             }
@@ -236,6 +238,21 @@ struct ToolPanel: View {
             AngleField(title: "Angle", radians: Binding(get: { r.angle }, set: { var n = r; n.angle = min(max($0, 0.01), 2 * .pi); update(.revolve(n)) }))
             modePicker(r.mode) { var n = r; n.mode = $0; update(.revolve(n), manual: true) }
             Text(r.axisCurve == nil ? "Axis: the sketch's vertical axis" : "Axis: chosen sketch line").font(.caption).foregroundStyle(.secondary)
+
+        case .sweep(let sw):
+            modePicker(sw.mode) { var n = sw; n.mode = $0; update(.sweep(n), manual: true) }
+            Text(sw.pathCurves.isEmpty ? "No path yet" : "Path chosen").font(.caption).foregroundStyle(.secondary)
+
+        case .loft(let l):
+            // With two shapes the sides are straight either way, so the choice only shows from three on.
+            if l.sections.count >= 3 {
+                PickerRow(title: "Side walls", selection: Binding(get: { l.ruled }, set: { var n = l; n.ruled = $0; update(.loft(n)) })) {
+                    Text("Smooth").tag(false)
+                    Text("Straight").tag(true)
+                }
+            }
+            modePicker(l.mode) { var n = l; n.mode = $0; update(.loft(n), manual: true) }
+            Text("\(l.sections.count) shapes").font(.caption).foregroundStyle(.secondary)
 
         case .pushPull(let p):
             LengthField(title: "Distance", value: Binding(get: { p.distance }, set: { var n = p; n.distance = $0 == 0 ? 0.1 : $0; update(.pushPull(n)) }), unit: unit)

@@ -41,6 +41,9 @@ final class EditorModel: ObservableObject {
     @Published var printCheck: PrintCheckResult? { didSet { refreshScene() } }
     @Published var measurement: Measurement?
     @Published var showAllSketches = false { didSet { refreshScene() } }
+    // Render look (materials + pictures); the logic lives in EditorModel+Render.swift.
+    @Published var viewMode: ViewMode = .working { didSet { renderSettingsChanged() } }
+    @Published var renderBackground: RenderBackground = .studioLight { didSet { renderSettingsChanged() } }
 
     /// All geometry work happens on this worker's serial queue.
     let worker = BuildWorker()
@@ -156,7 +159,8 @@ final class EditorModel: ObservableObject {
             }
             let color = Palette.bodies[style.colorIndex % Palette.bodies.count]
             scene.bodies.append(RenderScene.Body(meshKey: body.meshKey, mesh: body.mesh, faceCount: body.faces.count,
-                                                 color: color, alpha: 1, faceStates: faceStates, edgeStates: edgeStates))
+                                                 color: color, alpha: 1, faceStates: faceStates, edgeStates: edgeStates,
+                                                 material: style.renderMaterial))
             _ = i
         }
         renderer.purgeCache(keeping: Set(output.bodies.map(\.meshKey)))
@@ -180,6 +184,7 @@ final class EditorModel: ObservableObject {
         if let check = printCheck, check.showBed, let printer = check.printer {
             addBed(printer, to: &scene)
         }
+        scene.allowsRenderLook = allowsRenderLook  // render look: see EditorModel+Render.swift
         renderer.scene = scene
     }
 
@@ -190,6 +195,8 @@ final class EditorModel: ObservableObject {
             switch f.operation {
             case .extrude(let e): used.insert(e.sketch)
             case .revolve(let r): used.insert(r.sketch)
+            case .sweep(let s): used.insert(s.sketch); used.insert(s.pathSketch)
+            case .loft(let l): for sec in l.sections { used.insert(sec.sketch) }
             default: break
             }
         }
@@ -197,6 +204,8 @@ final class EditorModel: ObservableObject {
             switch t.feature.operation {
             case .extrude(let e): used.remove(e.sketch)
             case .revolve(let r): used.remove(r.sketch)
+            case .sweep(let s): used.remove(s.sketch); used.remove(s.pathSketch)
+            case .loft(let l): for sec in l.sections { used.remove(sec.sketch) }
             default: break
             }
         }

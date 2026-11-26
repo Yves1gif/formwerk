@@ -29,6 +29,43 @@ extension EditorModel {
                 open(kind, Feature(name: d.nextName(for: .revolve), operation: .revolve(r)))
             }
 
+        case .sweep:
+            let regions = selectedRegions
+            guard let sketchID = regions.first?.0 ?? lastSketchWithRegions() else {
+                show(String(localized: "Draw a closed shape in a sketch first, then tap it."))
+                return
+            }
+            let chosen = regions.filter { $0.0 == sketchID }.map(\.1)
+            let seeds = chosen.isEmpty ? (output.sketches[sketchID]?.regions.first.map { [$0.samplePoint] } ?? []) : chosen.map(\.samplePoint)
+            let target = sketchTargetBody(sketchID)
+            var sw = SweepFeature(sketch: sketchID, regionSeeds: seeds, pathSketch: sketchID,
+                                  mode: target == nil ? .newBody : .join, target: target)
+            // A line of another sketch that is already selected becomes the path.
+            for s in selection {
+                if case .sketchLine(let sid, let c) = s, sid != sketchID, let sk = design.feature(sid)?.sketch?.sketch {
+                    sw.pathSketch = sid
+                    sw.pathCurves = SweepPath.connected(to: c, in: sk)
+                }
+            }
+            open(kind, Feature(name: d.nextName(for: .sweep), operation: .sweep(sw)))
+
+        case .loft:
+            var sections: [LoftFeature.Section] = []
+            // One shape per sketch, in the order they were tapped.
+            for (sid, region) in selectedRegions where !sections.contains(where: { $0.sketch == sid }) {
+                sections.append(LoftFeature.Section(sketch: sid, seed: region.samplePoint))
+            }
+            if sections.isEmpty, let sid = lastSketchWithRegions(), let r = output.sketches[sid]?.regions.first {
+                sections = [LoftFeature.Section(sketch: sid, seed: r.samplePoint)]
+            }
+            guard let first = sections.first else {
+                show(String(localized: "Draw a closed shape in a sketch first, then tap it."))
+                return
+            }
+            let target = sketchTargetBody(first.sketch)
+            let l = LoftFeature(sections: sections, mode: target == nil ? .newBody : .join, target: target)
+            open(kind, Feature(name: d.nextName(for: .loft), operation: .loft(l)))
+
         case .pushPull:
             guard let (body, face) = selectedFaces.first(where: { $0.1.isPlanar }) else {
                 show(String(localized: "Tap a flat face first.")); return
@@ -135,6 +172,8 @@ extension EditorModel {
         let kind: ToolKind? = switch f.operation {
         case .extrude: .extrude
         case .revolve: .revolve
+        case .sweep: .sweep
+        case .loft: .loft
         case .pushPull: .pushPull
         case .fillet: .fillet
         case .chamfer: .chamfer
@@ -156,6 +195,18 @@ extension EditorModel {
 
     private func lastSketchWithRegions() -> UUID? {
         visibleSketches().last { !(output.sketches[$0]?.regions.isEmpty ?? true) }
+    }
+
+    /// Sweep only makes sense when another sketch could be the path.
+    var canSweepSelection: Bool {
+        guard let sid = selectedRegions.first?.0 else { return false }
+        return visibleSketches().contains { $0 != sid && !(design.feature($0)?.sketch?.sketch.curves.isEmpty ?? true) }
+    }
+
+    /// Loft only makes sense when another sketch has a closed shape to blend to.
+    var canLoftSelection: Bool {
+        guard let sid = selectedRegions.first?.0 else { return false }
+        return visibleSketches().contains { $0 != sid && !(output.sketches[$0]?.regions.isEmpty ?? true) }
     }
 
     /// The body a sketch sits on (extrusions from it join that body by default).
@@ -223,6 +274,8 @@ extension EditorModel {
         switch k {
         case .extrude: String(localized: "Extrude")
         case .revolve: String(localized: "Revolve")
+        case .sweep: String(localized: "Sweep")
+        case .loft: String(localized: "Loft")
         case .pushPull: String(localized: "Push/Pull")
         case .fillet: String(localized: "Fillet")
         case .chamfer: String(localized: "Chamfer")
@@ -399,6 +452,39 @@ extension EditorModel {
         if let t = tool, case .hole(let hole) = t.feature.operation, let (plane, _) = facePlane(hole.face) {
             for p in hole.positions {
                 scene.overlayPoints.append(GPUPointSprite(plane.world(p).float3, color: SIMD4(1, 0.45, 0.1, 1), size: 10))
+            }
+        }
+        // Sweep: the chosen path and shape. Loft: the chosen shapes, numbered by a dot each.
+        let pickColor = SIMD4<Float>(1, 0.45, 0.1, 1)
+        func outline(_ sketchID: UUID, seeds: [Vec2]) {
+            guard let built = output.sketches[sketchID] else { return }
+            for seed in seeds {
+                guard let r = built.regions.filter({ $0.contains(seed) }).min(by: { $0.area < $1.area }) else { continue }
+                for poly in r.polygons where poly.count > 1 {
+                    for k in poly.indices {
+                        let a = built.plane.world(poly[k]), b = built.plane.world(poly[(k + 1) % poly.count])
+                        scene.overlayLines.append(GPULineSegment(a.float3, b.float3, color: pickColor, width: 2.5))
+                    }
+                }
+            }
+        }
+        if let t = tool, case .sweep(let sw) = t.feature.operation {
+            outline(sw.sketch, seeds: sw.regionSeeds)
+            if let built = output.sketches[sw.pathSketch], let sk = design.feature(sw.pathSketch)?.sketch?.sketch {
+                for c in sw.pathCurves.compactMap({ sk.curve($0) }) {
+                    let pts = sk.polyline(c).map { built.plane.world($0).float3 }
+                    for k in 0..<(pts.count - 1) {
+                        scene.overlayLines.append(GPULineSegment(pts[k], pts[k + 1], color: pickColor, width: 3.5))
+                    }
+                }
+            }
+        }
+        if let t = tool, case .loft(let l) = t.feature.operation {
+            for sec in l.sections {
+                outline(sec.sketch, seeds: [sec.seed])
+                if let built = output.sketches[sec.sketch] {
+                    scene.overlayPoints.append(GPUPointSprite(built.plane.world(sec.seed).float3, color: pickColor, size: 9))
+                }
             }
         }
         // Edges/faces the tool works on

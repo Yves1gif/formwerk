@@ -42,6 +42,12 @@
 #include <BRepOffsetAPI_MakeThickSolid.hxx>
 #include <BRepOffsetAPI_MakeOffsetShape.hxx>
 #include <BRepOffsetAPI_DraftAngle.hxx>
+#include <BRepOffsetAPI_MakePipe.hxx>
+#include <BRepOffsetAPI_MakePipeShell.hxx>
+#include <BRepOffsetAPI_ThruSections.hxx>
+#include <BRepBuilderAPI_TransitionMode.hxx>
+#include <BRepLib.hxx>
+#include <TopoDS_Solid.hxx>
 #include <BRepGProp.hxx>
 #include <GProp_GProps.hxx>
 #include <Bnd_Box.hxx>
@@ -318,6 +324,184 @@ FWShape *fw_revolve(const FWShape *profile, FWVec3 axisOrigin, FWVec3 axisDir, d
   BRepPrimAPI_MakeRevol rev(profile->shape, gp_Ax1(P(axisOrigin), D(axisDir)), angle);
   if (!rev.IsDone()) { setError(err, "revolve failed"); return nullptr; }
   return wrap(fuseSolids(rev.Shape()));
+  FW_CATCH(nullptr)
+}
+
+// MARK: Sweep and loft
+
+/// Sweeps and lofts can come out inside-out; booleans need every solid to have its material inside.
+/// A compound with a single solid is returned as that solid.
+static TopoDS_Shape orientSolids(const TopoDS_Shape &s) {
+  try {
+    if (s.IsNull()) return s;
+    TopTools_IndexedMapOfShape solids = mapOf(s, TopAbs_SOLID);
+    if (solids.Extent() == 0) return s;
+    BRep_Builder b;
+    TopoDS_Compound c;
+    b.MakeCompound(c);
+    TopoDS_Shape single;
+    for (int i = 1; i <= solids.Extent(); i++) {
+      TopoDS_Solid solid = TopoDS::Solid(solids(i));
+      BRepLib::OrientClosedSolid(solid);
+      b.Add(c, solid);
+      single = solid;
+    }
+    if (solids.Extent() == 1) return single;
+    return c;
+  } catch (...) {
+    return s;
+  }
+}
+
+/// Direction of travel at the start or end of a path edge (null vector when it can't be told).
+static gp_Vec edgeTangent(const TopoDS_Edge &e, bool atEnd) {
+  BRepAdaptor_Curve c(e);
+  gp_Pnt p;
+  gp_Vec v;
+  c.D1(atEnd ? c.LastParameter() : c.FirstParameter(), p, v);
+  return v;
+}
+
+static gp_Pnt edgePoint(const TopoDS_Edge &e, bool atEnd) {
+  BRepAdaptor_Curve c(e);
+  return c.Value(atEnd ? c.LastParameter() : c.FirstParameter());
+}
+
+/// True when the path has no sharp corner (every piece continues in the direction the last one ended).
+static bool tangentContinuous(const std::vector<TopoDS_Edge> &edges, bool closed) {
+  size_t n = edges.size();
+  for (size_t i = 0; i < n; i++) {
+    size_t j = i + 1;
+    if (j == n) {
+      if (!closed || n == 1) break;
+      j = 0;
+    }
+    gp_Vec a = edgeTangent(edges[i], true), b = edgeTangent(edges[j], false);
+    if (a.Magnitude() < 1e-12 || b.Magnitude() < 1e-12) return false;
+    if (a.Angle(b) > 1e-3) return false;
+  }
+  return true;
+}
+
+/// One closed outline swept along a path that may have sharp corners. Null when OCCT can't do it.
+static TopoDS_Shape pipeShellSolid(const TopoDS_Wire &spine, const TopoDS_Wire &outline,
+                                   const gp_Dir &binormal, BRepBuilderAPI_TransitionMode mode) {
+  try {
+    BRepOffsetAPI_MakePipeShell mk(spine);
+    // The path is flat, so a fixed binormal (the path plane's normal) keeps the profile from twisting.
+    mk.SetMode(binormal);
+    mk.SetTransitionMode(mode);
+    mk.Add(outline, Standard_False, Standard_False);
+    if (!mk.IsReady()) return TopoDS_Shape();
+    mk.Build();
+    if (!mk.IsDone()) return TopoDS_Shape();
+    if (!mk.MakeSolid()) return TopoDS_Shape();
+    TopoDS_Shape r = mk.Shape();
+    if (r.IsNull() || mapOf(r, TopAbs_SOLID).Extent() == 0) return TopoDS_Shape();
+    return orientSolids(r);
+  } catch (...) {
+    return TopoDS_Shape();
+  }
+}
+
+/// A face (outer outline minus its holes) swept along a path with corners: mitred corners first,
+/// rounded corners as a second try.
+static TopoDS_Shape sweepFaceWithCorners(const TopoDS_Wire &spine, const TopoDS_Face &face,
+                                         const gp_Dir &binormal) {
+  const BRepBuilderAPI_TransitionMode modes[2] = {BRepBuilderAPI_RightCorner, BRepBuilderAPI_RoundCorner};
+  TopoDS_Wire outer = BRepTools::OuterWire(face);
+  if (outer.IsNull()) return TopoDS_Shape();
+  for (int m = 0; m < 2; m++) {
+    TopoDS_Shape solid = pipeShellSolid(spine, outer, binormal, modes[m]);
+    if (solid.IsNull()) continue;
+    bool ok = true;
+    for (TopExp_Explorer wx(face, TopAbs_WIRE); wx.More() && ok; wx.Next()) {
+      if (wx.Current().IsSame(outer)) continue;
+      TopoDS_Shape hole = pipeShellSolid(spine, TopoDS::Wire(wx.Current()), binormal, modes[m]);
+      if (hole.IsNull()) { ok = false; break; }
+      try {
+        BRepAlgoAPI_Cut cut(solid, hole);
+        if (!cut.IsDone() || cut.HasErrors() || cut.Shape().IsNull()) ok = false;
+        else solid = cut.Shape();
+      } catch (...) {
+        ok = false;
+      }
+    }
+    if (ok) return solid;
+  }
+  return TopoDS_Shape();
+}
+
+FWShape *fw_sweep(const FWShape *profile, FWPlane pathPlane, const FWSegment *path, int32_t count,
+                  FWError *err) {
+  FW_TRY
+  if (!profile || profile->shape.IsNull()) { setError(err, "empty profile"); return nullptr; }
+  if (count < 1) { setError(err, "no path"); return nullptr; }
+  gp_Ax3 ax = axes(pathPlane);
+  std::vector<TopoDS_Edge> edges;
+  BRepBuilderAPI_MakeWire mw;
+  for (int i = 0; i < count; i++) {
+    TopoDS_Edge e = makeEdge(ax, path[i]);
+    edges.push_back(e);
+    mw.Add(e);
+    if (!mw.IsDone()) { setError(err, "path is not connected"); return nullptr; }
+  }
+  TopoDS_Wire spine = mw.Wire();
+  bool closed = edgePoint(edges.front(), false).Distance(edgePoint(edges.back(), true)) < 1e-6;
+
+  TopoDS_Shape result;
+  if (tangentContinuous(edges, closed)) {
+    // A smooth path: the plain pipe takes faces with holes and several faces as they are.
+    try {
+      BRepOffsetAPI_MakePipe pipe(spine, profile->shape);
+      if (pipe.IsDone()) result = pipe.Shape();
+    } catch (...) {
+      result.Nullify();
+    }
+    if (!result.IsNull() && mapOf(result, TopAbs_SOLID).Extent() == 0) result.Nullify();
+  }
+  if (result.IsNull()) {
+    BRep_Builder b;
+    TopoDS_Compound c;
+    b.MakeCompound(c);
+    int made = 0;
+    for (TopExp_Explorer fx(profile->shape, TopAbs_FACE); fx.More(); fx.Next()) {
+      TopoDS_Shape solid = sweepFaceWithCorners(spine, TopoDS::Face(fx.Current()), ax.Direction());
+      if (solid.IsNull()) { setError(err, "sweep failed"); return nullptr; }
+      b.Add(c, solid);
+      made++;
+    }
+    if (made == 0) { setError(err, "empty profile"); return nullptr; }
+    result = c;
+  }
+  result = orientSolids(result);
+  if (result.IsNull() || mapOf(result, TopAbs_SOLID).Extent() == 0) { setError(err, "sweep failed"); return nullptr; }
+  return wrap(fuseSolids(result));
+  FW_CATCH(nullptr)
+}
+
+FWShape *fw_loft(const FWShape *const *sections, int32_t count, bool ruled, FWError *err) {
+  FW_TRY
+  if (count < 2) { setError(err, "loft needs two shapes"); return nullptr; }
+  BRepOffsetAPI_ThruSections loft(Standard_True, ruled ? Standard_True : Standard_False, 1e-6);
+  // Lines up the start points and directions of the outlines and gives them the same number of
+  // edges, so a square can blend into a circle without twisting.
+  loft.CheckCompatibility(Standard_True);
+  // The outlines belong to faces the caller still owns: work on copies.
+  loft.SetMutableInput(Standard_False);
+  for (int i = 0; i < count; i++) {
+    if (!sections[i] || sections[i]->shape.IsNull()) { setError(err, "empty section"); return nullptr; }
+    TopExp_Explorer fx(sections[i]->shape, TopAbs_FACE);
+    if (!fx.More()) { setError(err, "empty section"); return nullptr; }
+    TopoDS_Wire outer = BRepTools::OuterWire(TopoDS::Face(fx.Current()));
+    if (outer.IsNull()) { setError(err, "empty section"); return nullptr; }
+    loft.AddWire(outer);
+  }
+  loft.Build();
+  if (!loft.IsDone()) { setError(err, "loft failed"); return nullptr; }
+  TopoDS_Shape r = loft.Shape();
+  if (r.IsNull() || mapOf(r, TopAbs_SOLID).Extent() == 0) { setError(err, "loft failed"); return nullptr; }
+  return wrap(orientSolids(r));
   FW_CATCH(nullptr)
 }
 

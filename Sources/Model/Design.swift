@@ -46,6 +46,9 @@ struct BodyStyle: Codable, Equatable {
     var colorIndex: Int = 0
     var hidden: Bool = false
     var name: String? = nil
+    /// Raw value of a `RenderMaterial` ("plaSilk", "metal" …) for the render look. Optional, so old files
+    /// decode and a newer material name doesn't break an older app (unknown = standard).
+    var material: String? = nil
 }
 
 struct Feature: Codable, Equatable, Identifiable {
@@ -60,7 +63,7 @@ struct Feature: Codable, Equatable, Identifiable {
              fillet = "Fillet", chamfer = "Chamfer", shell = "Shell", boolean = "Combine",
              transform = "Move", mirror = "Mirror", pattern = "Pattern", hole = "Hole",
              primitive = "Primitive", text = "Text", importBody = "Import", deleteBody = "Delete",
-             split = "Split"
+             split = "Split", sweep = "Sweep", loft = "Loft"
     }
 
     var kind: Kind {
@@ -82,6 +85,8 @@ struct Feature: Codable, Equatable, Identifiable {
         case .importBody: .importBody
         case .deleteBody: .deleteBody
         case .split: .split
+        case .sweep: .sweep
+        case .loft: .loft
         }
     }
 
@@ -106,6 +111,8 @@ enum Operation: Codable, Equatable {
     case importBody(ImportFeature)
     case deleteBody(DeleteBodyFeature)
     case split(SplitFeature)
+    case sweep(SweepFeature)
+    case loft(LoftFeature)
 }
 
 // MARK: - References into the model
@@ -344,4 +351,33 @@ struct DeleteBodyFeature: Codable, Equatable {
 struct SplitFeature: Codable, Equatable {
     var body: String
     var plane: PlaneRef
+}
+
+/// A sketch area swept along a path ("Sweep"). The path is a chain of lines and arcs of another sketch.
+struct SweepFeature: Codable, Equatable {
+    /// The sketch with the shape that is swept.
+    var sketch: UUID
+    /// Points inside the chosen regions (sketch coordinates).
+    var regionSeeds: [Vec2]
+    /// The sketch that holds the path.
+    var pathSketch: UUID
+    /// Curve ids of the path in `pathSketch` (lines, arcs or one circle), in any order.
+    var pathCurves: [Int] = []
+    var mode: BodyMode = .newBody
+    var target: String? = nil
+}
+
+/// Two or more sketch areas on different planes, blended into one body ("Loft").
+struct LoftFeature: Codable, Equatable {
+    struct Section: Codable, Equatable {
+        var sketch: UUID
+        /// A point inside the chosen region (sketch coordinates).
+        var seed: Vec2
+    }
+
+    var sections: [Section]
+    /// true = straight sides between the shapes, false = one smooth surface (only differs with 3+ shapes).
+    var ruled: Bool = false
+    var mode: BodyMode = .newBody
+    var target: String? = nil
 }

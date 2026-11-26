@@ -92,6 +92,15 @@ FWShape *fw_extrude_draft(const FWShape *profile, FWVec3 direction, double dista
                           double draftAngle, FWError *err);
 FWShape *fw_revolve(const FWShape *profile, FWVec3 axisOrigin, FWVec3 axisDir, double angle,
                     FWError *err);
+/// Sweeps a face (or compound of faces) along a path of connected lines and arcs.
+/// The path lies on `pathPlane`; its segments are given in order, end to end (a single circle is a closed path).
+/// The profile should sit at the start of the path and must not lie in the path's plane.
+/// Smooth paths use a pipe; paths with sharp corners get mitred corners.
+FWShape *fw_sweep(const FWShape *profile, FWPlane pathPlane, const FWSegment *path, int32_t count,
+                  FWError *err);
+/// Blends two or more planar faces (their outer outlines, in the given order) into one solid.
+/// ruled: straight sides between neighbouring sections; otherwise one smooth surface through all of them.
+FWShape *fw_loft(const FWShape *const *sections, int32_t count, bool ruled, FWError *err);
 FWShape *fw_boolean(const FWShape *a, const FWShape *b, int32_t op, FWError *err);
 /// Fillets the given edges (1-based indices from fw_edge_count order).
 FWShape *fw_fillet(const FWShape *s, const int32_t *edges, int32_t count, double radius,

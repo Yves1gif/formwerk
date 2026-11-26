@@ -258,6 +258,74 @@ final class ModelBuilder {
             guard pieces.count > 1 else { throw KernelError(message: Msg.splitMissed) }
             s.replace(sp.body, with: pieces[0])
             for (i, piece) in pieces.dropFirst().enumerated() { s.bodies.append(Body(id: "\(fid)-\(i + 1)", shape: piece)) }
+
+        case .sweep(let sw):
+            guard let info = s.sketches[sw.sketch] else { throw KernelError(message: Msg.sketchMissing) }
+            guard !sw.pathCurves.isEmpty else { throw KernelError(message: Msg.sweepNeedsPath) }
+            guard let pathInfo = s.sketches[sw.pathSketch], let pathSketch = design.feature(sw.pathSketch)?.sketch?.sketch else {
+                throw KernelError(message: Msg.pathMissing)
+            }
+            var profile = try profileShape(info, seeds: sw.regionSeeds)
+            var path = try SweepPath.chain(sw.pathCurves, in: pathSketch)
+            // The shape has to sit at the start of the path: begin the path at the end (or, on a closed
+            // path, at the crossing) that is closest to the shape's plane.
+            let near = info.plane.world(sw.regionSeeds.first ?? .zero)
+            path.start(at: info.plane, pathPlane: pathInfo.plane, near: near)
+            guard let first = path.segments.first else { throw KernelError(message: Msg.pathMissing) }
+            let t2 = first.startTangent
+            let tangent = pathInfo.plane.xDir * t2.x + pathInfo.plane.yDir * t2.y
+            // A shape lying in the direction of travel would sweep out nothing.
+            guard abs(tangent.dot(info.plane.normal)) > 0.05 else { throw KernelError(message: Msg.sweepFlat) }
+            // If the shape's plane misses the start of the path, slide the shape straight onto it.
+            let gap = info.plane.signedDistance(pathInfo.plane.world(first.startPoint))
+            if abs(gap) > 1e-6 { profile = try Kernel.transform(profile, translation: info.plane.normal * gap) }
+            let solid: Shape
+            do { solid = try Kernel.sweep(profile, along: path.segments, on: pathInfo.plane) }
+            catch { throw KernelError(message: Msg.sweepFailed) }
+            guard solid.properties.volume > 1e-9 else { throw KernelError(message: Msg.sweepFailed) }
+            try combine(solid, mode: sw.mode, target: sw.target, newID: fid, into: &s)
+
+        case .loft(let l):
+            guard l.sections.count >= 2 else { throw KernelError(message: Msg.loftNeedsTwo) }
+            var parts: [(plane: Plane, region: SketchRegion)] = []
+            for sec in l.sections {
+                guard let info = s.sketches[sec.sketch] else { throw KernelError(message: Msg.sketchMissing) }
+                guard let r = info.regions.filter({ $0.contains(sec.seed) }).min(by: { $0.area < $1.area }) else {
+                    throw KernelError(message: Msg.regionMissing)
+                }
+                parts.append((info.plane, r))
+            }
+            // Stacked (parallel) planes are blended bottom to top, whatever order they were tapped in.
+            let n0 = parts[0].plane.normal
+            if parts.allSatisfy({ abs(abs($0.plane.normal.dot(n0)) - 1) < 1e-9 }) {
+                parts.sort { $0.plane.origin.dot(n0) < $1.plane.origin.dot(n0) }
+            }
+            for (a, b) in zip(parts, parts.dropFirst()) {
+                let parallel = abs(abs(a.plane.normal.dot(b.plane.normal)) - 1) < 1e-9
+                if parallel, abs(a.plane.signedDistance(b.plane.origin)) < 1e-6 { throw KernelError(message: Msg.loftSamePlane) }
+            }
+            var solid: Shape
+            do {
+                let outlines = try parts.map { try Kernel.face(on: $0.plane, loops: [$0.region.loops[0]]) }
+                solid = try Kernel.loft(outlines, ruled: l.ruled)
+            } catch { throw KernelError(message: Msg.loftFailed) }
+            guard solid.properties.volume > 1e-9 else { throw KernelError(message: Msg.loftFailed) }
+            // Holes: when every shape has exactly one, the holes are blended too and cut out (a tube or vase wall).
+            // Anything else keeps the outlines only and says so.
+            var holesIgnored = false
+            if parts.contains(where: { $0.region.loops.count > 1 }) {
+                holesIgnored = true
+                if parts.allSatisfy({ $0.region.loops.count == 2 }),
+                   let inner = try? Kernel.loft(parts.map { p in
+                       try Kernel.face(on: p.plane, loops: [p.region.loops[1].reversed().map(\.reversed)])
+                   }, ruled: l.ruled),
+                   let hollow = try? Kernel.boolean(solid, inner, .cut), hollow.solidCount > 0 {
+                    solid = hollow
+                    holesIgnored = false
+                }
+            }
+            try combine(solid, mode: l.mode, target: l.target, newID: fid, into: &s)
+            if holesIgnored { s.statuses[f.id] = .warning(Msg.loftHolesIgnored) }
         }
     }
 
@@ -387,6 +455,187 @@ extension EdgeRef {
     }
 }
 
+/// The path of a sweep: lines and arcs of one sketch that join end to end, in order.
+struct SweepPath: Equatable {
+    /// In sketch coordinates; each piece starts where the one before ends.
+    var segments: [RegionSegment]
+    /// The last piece ends where the first one starts.
+    var closed: Bool
+
+    private static let joinTolerance = 1e-5
+
+    /// Both ends of a curve (nil for a full circle, which has none).
+    private static func ends(_ c: SketchCurve, in sketch: Sketch) -> (Vec2, Vec2)? {
+        switch c.kind {
+        case .line: return (sketch.position(c.a), sketch.position(c.b))
+        case .arc: return (sketch.position(c.b), sketch.position(c.c))
+        case .circle: return nil
+        }
+    }
+
+    private static func segment(_ c: SketchCurve, in sketch: Sketch) -> RegionSegment {
+        switch c.kind {
+        case .line:
+            return .line(sketch.position(c.a), sketch.position(c.b))
+        case .arc:
+            let (start, sweep) = sketch.arcAngles(c)
+            return .arc(center: sketch.position(c.a), radius: sketch.radius(of: c), start: start, sweep: sweep)
+        case .circle:
+            return .arc(center: sketch.position(c.a), radius: c.radius, start: 0, sweep: 2 * .pi)
+        }
+    }
+
+    /// The whole run of curves that hangs together with `start`: followed in both directions until the
+    /// path ends, closes or forks. This is what one tap on a curve picks.
+    static func connected(to start: Int, in sketch: Sketch) -> [Int] {
+        guard let first = sketch.curve(start) else { return [] }
+        guard let (a, b) = ends(first, in: sketch) else { return [start] }
+        var used: Set<Int> = [start]
+        func walk(from point: Vec2) -> [Int] {
+            var out: [Int] = []
+            var p = point
+            while true {
+                let next = sketch.curves.filter { c in
+                    guard !used.contains(c.id), let (s, e) = ends(c, in: sketch) else { return false }
+                    return (s - p).length < joinTolerance || (e - p).length < joinTolerance
+                }
+                // A dead end stops the path; so does a fork, because it is not clear which way to go.
+                guard next.count == 1, let c = next.first, let (s, e) = ends(c, in: sketch) else { break }
+                used.insert(c.id)
+                out.append(c.id)
+                p = (s - p).length < joinTolerance ? e : s
+                if (p - point).length < joinTolerance { break }
+            }
+            return out
+        }
+        let forward = walk(from: b)
+        // A closed loop is complete after one direction.
+        let backward = walk(from: a)
+        return backward.reversed() + [start] + forward
+    }
+
+    /// Puts the chosen curves in order, end to end. Throws when one is gone or they don't form one line.
+    static func chain(_ ids: [Int], in sketch: Sketch) throws -> SweepPath {
+        var seen = Set<Int>()
+        let unique = ids.filter { seen.insert($0).inserted }
+        let curves = unique.compactMap { sketch.curve($0) }
+        guard !curves.isEmpty, curves.count == unique.count else { throw KernelError(message: Msg.pathMissing) }
+        if curves.count == 1, curves[0].kind == .circle {
+            return SweepPath(segments: [segment(curves[0], in: sketch)], closed: true)
+        }
+        guard !curves.contains(where: { $0.kind == .circle }) else { throw KernelError(message: Msg.pathBroken) }
+        var pieces = curves.map { segment($0, in: sketch) }.filter { $0.length > 1e-7 }
+        guard !pieces.isEmpty else { throw KernelError(message: Msg.pathMissing) }
+        func touching(_ p: Vec2, _ list: [RegionSegment]) -> Int {
+            list.reduce(0) { $0 + ((($1.startPoint - p).length < joinTolerance) ? 1 : 0) + ((($1.endPoint - p).length < joinTolerance) ? 1 : 0) }
+        }
+        // Start at a loose end if there is one (an open path), otherwise anywhere (a closed one).
+        var startIndex = 0
+        for (i, s) in pieces.enumerated() {
+            if touching(s.startPoint, pieces) == 1 { startIndex = i; break }
+            if touching(s.endPoint, pieces) == 1 { startIndex = i; pieces[i] = s.reversed; break }
+        }
+        var ordered = [pieces.remove(at: startIndex)]
+        while !pieces.isEmpty {
+            let end = ordered[ordered.count - 1].endPoint
+            if let i = pieces.firstIndex(where: { ($0.startPoint - end).length < joinTolerance }) {
+                ordered.append(pieces.remove(at: i))
+            } else if let i = pieces.firstIndex(where: { ($0.endPoint - end).length < joinTolerance }) {
+                ordered.append(pieces.remove(at: i).reversed)
+            } else {
+                throw KernelError(message: Msg.pathBroken)
+            }
+        }
+        // Close tiny gaps the solver leaves at the joints, so the kernel gets an exactly connected path.
+        for i in 1..<max(ordered.count, 1) {
+            if case .line(let a, _) = ordered[i - 1] {
+                ordered[i - 1] = .line(a, ordered[i].startPoint)
+            } else if case .line(_, let b) = ordered[i] {
+                ordered[i] = .line(ordered[i - 1].endPoint, b)
+            }
+        }
+        let closed = ordered.count > 1 && (ordered[ordered.count - 1].endPoint - ordered[0].startPoint).length < joinTolerance
+        if closed {
+            let last = ordered.count - 1
+            if case .line(let a, _) = ordered[last] {
+                ordered[last] = .line(a, ordered[0].startPoint)
+            } else if case .line(_, let b) = ordered[0] {
+                ordered[0] = .line(ordered[last].endPoint, b)
+            }
+        }
+        return SweepPath(segments: ordered, closed: closed)
+    }
+
+    var reversed: SweepPath { SweepPath(segments: segments.reversed().map(\.reversed), closed: closed) }
+
+    /// Makes the path begin at the shape. An open path starts at the end nearer to the shape's plane.
+    /// A closed path starts where it passes through that plane (the crossing closest to `near`).
+    mutating func start(at profilePlane: Plane, pathPlane: Plane, near: Vec3) {
+        guard let first = segments.first, let last = segments.last else { return }
+        func height(_ p: Vec2) -> Double { profilePlane.signedDistance(pathPlane.world(p)) }
+        if !closed {
+            if abs(height(last.endPoint)) < abs(height(first.startPoint)) - 1e-9 { self = reversed }
+            return
+        }
+        // Every place where the closed path goes through the shape's plane: (piece, position along it).
+        var crossings: [(index: Int, t: Double)] = []
+        let steps = 48
+        for (i, seg) in segments.enumerated() {
+            var t0 = 0.0, h0 = height(seg.point(at: 0))
+            if abs(h0) < 1e-7 { crossings.append((i, 0)) }
+            for k in 1...steps {
+                let t1 = Double(k) / Double(steps), h1 = height(seg.point(at: t1))
+                if h0 * h1 < 0 {
+                    var lo = t0, hi = t1, hLo = h0
+                    for _ in 0..<50 {
+                        let mid = (lo + hi) / 2, hm = height(seg.point(at: mid))
+                        if hLo * hm <= 0 { hi = mid } else { lo = mid; hLo = hm }
+                    }
+                    crossings.append((i, (lo + hi) / 2))
+                } else if abs(h1) < 1e-7, k < steps {
+                    crossings.append((i, t1))
+                }
+                t0 = t1; h0 = h1
+            }
+        }
+        guard let best = crossings.min(by: {
+            (pathPlane.world(segments[$0.index].point(at: $0.t)) - near).length <
+                (pathPlane.world(segments[$1.index].point(at: $1.t)) - near).length
+        }) else { return }
+        let i = best.index, seg = segments[i]
+        if best.t < 1e-9 {
+            segments = Array(segments[i...] + segments[..<i])
+        } else if best.t > 1 - 1e-9 {
+            segments = Array(segments[(i + 1)...] + segments[...i])
+        } else {
+            let (head, tail) = seg.split(at: best.t)
+            segments = [tail] + Array(segments[(i + 1)...]) + Array(segments[..<i]) + [head]
+        }
+    }
+}
+
+extension RegionSegment {
+    /// Direction of travel at the start (unit length, sketch coordinates).
+    var startTangent: Vec2 {
+        switch self {
+        case .line(let a, let b): (b - a).normalized
+        case .arc(_, _, let s, let w): Vec2(-sin(s), cos(s)) * (w < 0 ? -1 : 1)
+        }
+    }
+
+    /// The two pieces before and after position `t` (0…1).
+    func split(at t: Double) -> (RegionSegment, RegionSegment) {
+        switch self {
+        case .line(let a, let b):
+            let m = a + (b - a) * t
+            return (.line(a, m), .line(m, b))
+        case .arc(let c, let r, let s, let w):
+            return (.arc(center: c, radius: r, start: s, sweep: w * t),
+                    .arc(center: c, radius: r, start: s + w * t, sweep: w * (1 - t)))
+        }
+    }
+}
+
 /// Error texts from the builder, localised.
 enum Msg {
     static var sketchMissing: String { String(localized: "The sketch for this step is missing.") }
@@ -400,4 +649,13 @@ enum Msg {
     static var textEmpty: String { String(localized: "Enter some text.") }
     static var importMissing: String { String(localized: "The imported file is missing from this design.") }
     static var splitMissed: String { String(localized: "The plane doesn't cut through this body.") }
+    static var sweepNeedsPath: String { String(localized: "Tap the path: a line or curve in another sketch.") }
+    static var pathMissing: String { String(localized: "The path for this step no longer exists. Edit the step and pick it again.") }
+    static var pathBroken: String { String(localized: "The path has a gap or a fork. Pick lines and curves that join end to end.") }
+    static var sweepFlat: String { String(localized: "The shape must start where the path starts. Draw it on a plane that the path passes through, not along.") }
+    static var sweepFailed: String { String(localized: "This shape can't follow this path. Try gentler bends or a smaller shape.") }
+    static var loftNeedsTwo: String { String(localized: "Tap a second shape on another plane.") }
+    static var loftSamePlane: String { String(localized: "Each shape needs its own plane. Draw the next shape in a sketch with an offset.") }
+    static var loftFailed: String { String(localized: "These shapes can't be blended. Try shapes that are more alike, or straight sides.") }
+    static var loftHolesIgnored: String { String(localized: "Only the outlines were blended. Holes inside the shapes were left out.") }
 }
