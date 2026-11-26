@@ -254,3 +254,9 @@ User: "what's good / what doesn't work… Blender for iPad de facto" → agreed 
   - Plant pot dropped: revolve needs a half profile + axis (hard to explain in a card) and Pattern copies bodies, not holes.
   - Tutorials start in the current design (the baseline makes that work); "start in a new design" is not built.
 - 533 strings × 15 languages. Mac, iOS and the test target compile. **Nothing has been run**: 60+ new unit tests (mesh, sweep/loft, sketch edit) are waiting.
+- **App Store Connect prepared (26 Nov 2026), nothing submitted:**
+  - All 16 locales have name, subtitle, description, keywords and promo text (iOS + Mac). Four feature bullets (mesh import, sweep/loft, materials/render, tutorials) were added to every description directly in App Store Connect; the files in `deploy/appstore/metadata/` don't have them yet.
+  - Screenshots (en-US, used for all languages): iPad 13" ×5 replaced, iPhone 6.1/6.3" ×5 new (the 6.9" shots scaled to 1206×2622, same aspect ratio), Mac ×5 unchanged. They show the look from 30 Oct, before Liquid Glass, the view cube and the new tools. No simulator was allowed, so they could not be retaken.
+  - Review notes updated (paid app, no login, iPhone note, iCloud Drive, import/export). Age rating: the two new questions (dating, shared location) answered "No". Release type: manual on both platforms.
+  - Build 202611261425 attached to iOS 1.1.
+  - Open: App Store Connect shows a notice that distribution in mainland China needs a security assessment and an AIGC statement by 31 Jan 2027. The featuring nomination still says 24 Nov 2026.
