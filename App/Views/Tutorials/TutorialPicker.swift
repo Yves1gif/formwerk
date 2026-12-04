@@ -134,6 +134,7 @@ struct TutorialPicker: View {
             .hoverHighlight(shape)
         }
         .buttonStyle(PressScaleButtonStyle(scale: 0.97))
+        .demoAnchor("tutorial.card.\(tutorial.id)", perform: { dismiss(); onStart(tutorial) })  // Demo
         .accessibilityValue(isDone ? Text("Completed") : Text(verbatim: ""))
     }
 }

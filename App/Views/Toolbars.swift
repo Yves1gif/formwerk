@@ -13,6 +13,7 @@ struct ToolRail: View {
         let layout = horizontal ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
         let rail = layout {
             RailButton(title: "Sketch", icon: "pencil.and.outline", active: false) { model.startSketch() }
+                .demoAnchor("rail.sketch")  // Demo
             Divider().frame(width: horizontal ? nil : 30, height: horizontal ? 30 : nil)
             RailMenu(title: "Shapes", icon: "cube") {
                 toolButton(.box)
@@ -21,6 +22,7 @@ struct ToolRail: View {
                 Divider()
                 Button("Import…", systemImage: "square.and.arrow.down") { showImport = true }
             }
+            .demoAnchor("rail.shapes")  // Demo
             RailMenu(title: "Modify", icon: "wand.and.rays") {
                 toolButton(.extrude)
                 toolButton(.revolve)
@@ -33,6 +35,7 @@ struct ToolRail: View {
                 toolButton(.shell)
                 toolButton(.hole)
             }
+            .demoAnchor("rail.modify")  // Demo
             RailMenu(title: "Arrange", icon: "square.on.square") {
                 toolButton(.move)
                 toolButton(.mirror)
@@ -41,16 +44,19 @@ struct ToolRail: View {
                 toolButton(.combine)
                 toolButton(.split)
             }
+            .demoAnchor("rail.arrange")  // Demo
             RailMenu(title: "Inspect", icon: "magnifyingglass") {
                 toolButton(.measure)
                 Button(model.section == nil ? "Section View" : "End Section View", systemImage: "square.split.diagonal") { model.toggleSection() }
                 Toggle(isOn: $model.showAllSketches) { Label("Show All Sketches", systemImage: "pencil.and.outline") }
             }
+            .demoAnchor("rail.inspect")  // Demo
             Divider().frame(width: horizontal ? nil : 30, height: horizontal ? 30 : nil)
             RailButton(title: "Print", icon: "printer", active: false) {
                 model.runPrintCheck()
                 showPrint = true
             }
+            .demoAnchor("rail.print")  // Demo
         }
         if horizontal {
             ScrollView(.horizontal, showsIndicators: false) { rail.padding(6) }
@@ -144,6 +150,7 @@ struct SketchToolbar: View {
                         RailButton(title: t.title, icon: t.icon, active: s.tool == t) {
                             if s.tool == t { model.cancelSketchAction() } else { model.setSketchTool(t) }
                         }
+                        .demoAnchor("sketch.\(t.rawValue)")  // Demo
                     }
                     if s.tool == .polygon {
                         PolygonSidesControl(sides: s.polygonSides, horizontal: horizontal) { model.sketch?.polygonSides = $0 }
@@ -157,6 +164,7 @@ struct SketchToolbar: View {
                         Divider()
                         Button { model.toggleConstruction() } label: { Label("Construction", systemImage: "line.3.horizontal.decrease") }
                     }
+                    .demoAnchor("sketch.modify")  // Demo
                     // The active modify tool shows as a lit button; tapping it goes back to Select.
                     if s.tool.isModifyTool {
                         RailButton(title: s.tool.title, icon: s.tool.icon, active: true) { model.setSketchTool(.select) }
@@ -232,6 +240,7 @@ struct ContextBar: View {
                         Label(a.title, systemImage: a.icon)
                     }
                     .buttonStyle(PillButtonStyle(prominent: a.prominent, destructive: a.id == "del"))
+                    .demoAnchor("ctx.\(a.id)", perform: a.run)  // Demo
                 }
             }
             .padding(6)

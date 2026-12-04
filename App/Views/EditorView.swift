@@ -99,6 +99,8 @@ struct EditorView: View {
         .onChange(of: undoManager) { _, u in model.undoManager = u }
         .onChange(of: colorScheme) { _, _ in updateColors() }
         .focusedSceneObject(model)
+        .demoHooks(model: model, showPrint: $showPrint, showRender: $showRender,  // Demo: -formwerkDemo only
+                   showTutorials: $showTutorials, tutorial: $tutorial)
         .toolbar { toolbarContent }
         .sheet(isPresented: $showTutorials) {
             TutorialPicker(designIsEmpty: model.design.features.isEmpty) { t in
@@ -295,8 +297,10 @@ struct EditorView: View {
             } label: {
                 Label("View", systemImage: "eye")
             }
+            .demoAnchor("toolbar.view")  // Demo
             Button { showRender = true } label: { Label("Render", systemImage: "camera.aperture") }
                 .popover(isPresented: $showRender) { RenderPanel(model: model) }
+                .demoAnchor("toolbar.render")  // Demo
                 .keyboardShortcut("r", modifiers: [.command, .shift])
             Button { showBodies.toggle() } label: { Label("Bodies", systemImage: "square.stack.3d.up") }
                 .popover(isPresented: $showBodies) { BodyList(model: model).frame(minWidth: 340, minHeight: 200) }
@@ -310,6 +314,7 @@ struct EditorView: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .keyboardShortcut("p", modifiers: .command)
+            .demoAnchor("toolbar.print")  // Demo
         }
     }
 
@@ -380,8 +385,11 @@ struct EmptyDesignCard: View {
             }
             HStack(spacing: Theme.Space.xs) {
                 startButton("Sketch", icon: "pencil.and.outline", prominent: true) { model.startSketch() }
+                    .demoAnchor("empty.sketch")  // Demo
                 startButton("Box", icon: "cube") { model.start(.box) }
+                    .demoAnchor("empty.box")  // Demo
                 startButton("Import", icon: "square.and.arrow.down") { showImport = true }
+                    .demoAnchor("empty.import")  // Demo
             }
         }
         .frame(maxWidth: 500)
@@ -449,6 +457,7 @@ struct SketchTopBar: View {
             }
             .buttonStyle(PillButtonStyle(prominent: true))
             .keyboardShortcut(.return, modifiers: .command)
+            .demoAnchor("sketch.done")  // Demo
         }
         .fixedSize()
         .padding(.leading, Theme.Space.m).padding(.trailing, 6).padding(.vertical, 6)

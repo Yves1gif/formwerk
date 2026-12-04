@@ -7,6 +7,8 @@ struct FormwerkApp: App {
         if SelfTest.requested { MainActor.assumeIsolated { SelfTest.run() } }
         #if os(iOS)
         if ScreenshotMode.current != nil { MainActor.assumeIsolated { ScreenshotMode.presentOverLaunch() } }
+        if DemoDirector.requested { MainActor.assumeIsolated { DemoDirector.launch() } }  // Demo: -formwerkDemo <chapter>
+        MainActor.assumeIsolated { TouchShowcase.install() }
         #else
         if ScreenshotMode.current != nil { MainActor.assumeIsolated { ScreenshotMode.openOnMac() } }
         #endif

@@ -282,3 +282,21 @@ The user pasted a review report (licences, App Store rules, bugs, pricing). Done
   - China compliance (answer the declarations or exclude China)
   - new screenshots (need a simulator)
   - the nomination date
+
+## 2026-12-04: demo director for the tutorial video
+
+- **What:** launching with `-formwerkDemo <chapter>` (first-part, sketches, holes-text, templates, import, sweep-loft, print, render, pencil, tutorials) plays that tutorial chapter by itself in the simulator. A synthetic touch dot (same look as `TouchShowcase`) glides to the real control, presses it, then the step runs through the same model calls the control makes. At the end it prints `FORMWERK_DEMO_DONE` and posts the Darwin notification `com.yvesf.formwerk.demo.done`. `-formwerkDemoPace 1.2` slows everything down.
+- **Where:** all logic in `App/Demo/` (DemoAnchors, DemoFinger, DemoDirector, DemoChapters). Existing views only got `.demoAnchor("…")` lines (marked `// Demo`), one `.demoHooks(…)` in `EditorView` (gives the demo the model and the sheet switches) and one launch line in `FormwerkApp.init`. Without the flag the modifiers return the view unchanged.
+- **Why this way:** real touches can't be injected without private API, and XCUITest can't run inside a recording at a calm pace. Calling the same functions as the buttons keeps the app's behaviour real; the anchors (weak UIViews behind the controls) give the dot the true positions in every layout. Text is typed key by key into the real text fields (`insertText`), with the software keyboard kept away.
+- **Rejected:** driving SwiftUI through accessibility activation (unreliable without an AX client); a separate demo-only editor (would not show the real UI).
+- No new user-visible strings. The welcome sheet, tutorial coach and iPhone notice are suppressed through registered (not saved) defaults.
+
+## 2026-12-04: tutorial and promo video
+- User: a video that shows and explains everything, with examples, with a Gemini voice via Chrome; "it has to be better" → both a short promo and a long tutorial, real use, Veo scenes, English voice.
+- **Demo mode** (`App/Demo/`, launch `-formwerkDemo <chapter>`, `-formwerkDemoPace`): the app plays each tutorial chapter by itself through its real code paths, with a visible finger or Pencil dot gliding to the real controls (`.demoAnchor`). It prints `FORMWERK_DEMO_START` / `FORMWERK_DEMO_DONE` so recordings can be trimmed and stopped automatically.
+  - Why instead of tapping the simulator: the simulator-control approval went unanswered, and a script is reproducible (re-record any chapter after a UI change with one command).
+  - Off by default; no behaviour change without the flag.
+- `App/TouchShowcase.swift` (`-formwerkShowTouches YES`) shows real touches as dots, for manual recordings.
+- `-formwerkDemoLandscape` was tried: iPadOS refuses programmatic rotation in the current windowing mode, so recordings are portrait; the 9:16 cuts are therefore the sharpest.
+- Videos are in `Marketing/Videos/Formwerk/` as **106** (promo, 32 s) and **107** (tutorial, 3:06), each 9:16 + 16:9.
+- **Mistake on the way:** a rename loop over `~/Downloads/Generated Audio*.wav` also caught 33 older files from other sessions. 11 were restored with their names. 22 files from 28 Nov 2026 were overwritten and are lost unless Time Machine has them. Since then downloads are only moved by a helper that takes exactly the one file newer than a timestamp mark, and aborts otherwise.

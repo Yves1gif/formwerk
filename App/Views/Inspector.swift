@@ -65,6 +65,7 @@ struct PanelButtons: View {
             }
             .buttonStyle(PanelButtonStyle(prominent: true))
             .disabled(!doneEnabled)
+            .demoAnchor("panel.done", perform: done)  // Demo
         }
         .padding(.top, 4)
     }
@@ -229,6 +230,7 @@ struct ToolPanel: View {
                 if tool.autoMode, n.target != nil { n.mode = v >= 0 ? .join : .cut }
                 update(.extrude(n))
             }), unit: unit)
+            .demoAnchor("field.height")  // Demo
             Toggle("Both directions", isOn: Binding(get: { e.symmetric }, set: { var n = e; n.symmetric = $0; update(.extrude(n)) }))
             AngleField(title: "Taper (draft)", radians: Binding(get: { e.draftAngle ?? 0 }, set: { var n = e; n.draftAngle = abs($0) < 1e-6 ? nil : min(max($0, -.pi / 4), .pi / 4); update(.extrude(n)) }), step: 1)
             modePicker(e.mode) { var n = e; n.mode = $0; update(.extrude(n), manual: true) }
@@ -259,6 +261,7 @@ struct ToolPanel: View {
 
         case .fillet(let f):
             LengthField(title: "Radius", value: Binding(get: { f.value }, set: { var n = f; n.value = max($0, 0.01); update(.fillet(n)) }), unit: unit, step: 0.5, range: 0.01...10_000)
+                .demoAnchor("field.radius")  // Demo
             Text("\(f.edges.count) edges").font(.caption).foregroundStyle(.secondary)
 
         case .chamfer(let f):
@@ -324,6 +327,7 @@ struct ToolPanel: View {
         case .text(let t):
             TextField("Text", text: Binding(get: { t.text }, set: { var n = t; n.text = $0; update(.text(n)) }))
                 .textFieldStyle(.roundedBorder)
+                .demoAnchor("field.text")  // Demo
             PickerRow(title: "Font", selection: Binding(get: { t.fontName }, set: { var n = t; n.fontName = $0; update(.text(n)) })) {
                 ForEach(TextFonts.all, id: \.self) { f in Text(TextFonts.displayName(f)).tag(f) }
             }
@@ -411,11 +415,13 @@ struct ToolPanel: View {
             Text("Counterbore").tag(HoleFeature.Kind.counterbore)
             Text("Countersink").tag(HoleFeature.Kind.countersink)
         }
+        .demoAnchor("hole.kind")  // Demo
         PickerRow(title: "Thread for printing", selection: Binding(get: { h.printThread?.size ?? "" }, set: { size in
             var n = h; n.apply(size.isEmpty ? nil : PrintThread(size: size, kind: h.printThread?.kind ?? .heatSetInsert)); update(.hole(n)) })) {
             Text("None").tag("")
             ForEach(PrintThread.sizes, id: \.name) { Text(verbatim: $0.name).tag($0.name) }
         }
+        .demoAnchor("hole.thread")  // Demo
         if let t = h.printThread {
             PickerRow(title: "Kind", selection: Binding(get: { t.kind }, set: { var n = h; n.apply(PrintThread(size: t.size, kind: $0)); update(.hole(n)) })) {
                 Text("Heat-set insert").tag(PrintThread.Kind.heatSetInsert)

@@ -100,6 +100,7 @@ struct TimelineView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle(scale: 0.95))
+        .demoAnchor("chip.\(f.name)")  // Demo
         .help(status.message.map { Text($0) } ?? Text(displayName(f)))
         .accessibilityLabel(Text(displayName(f)))
         .accessibilityValue(accessibilityStatus(f, status))

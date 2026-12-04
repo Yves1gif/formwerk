@@ -64,6 +64,7 @@ struct PrintSheet: View {
                     } label: {
                         Label("Auto-orient for least overhang", systemImage: "rotate.3d")
                     }
+                    .demoAnchor("print.autoorient")  // Demo
                     Text("Tip: to rest a part on a certain face, select that face and use Lay flat.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -234,6 +235,7 @@ struct PrintSheet: View {
                 }
                 .buttonStyle(PressScaleButtonStyle(scale: 0.94))
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .demoAnchor("print.format.\(f.rawValue)", perform: { withAnimation(Theme.Motion.snappy) { format = f } })  // Demo
             }
         }
         .padding(4)
@@ -262,6 +264,7 @@ struct PrintSheet: View {
         .buttonBorderShape(.capsule)
         .disabled(exporting || model.output.bodies.isEmpty)
         .keyboardShortcut("e", modifiers: .command)
+        .demoAnchor("print.export")  // Demo (no action: the demo never opens the share sheet)
         .frame(maxWidth: 520)
         .padding(.horizontal, Theme.Space.m)
         .padding(.vertical, Theme.Space.s)

@@ -108,6 +108,7 @@ struct RenderPanel: View {
                     }
                     .buttonStyle(PressScaleButtonStyle(scale: 0.94))
                     .accessibilityLabel(Text(bg.title))
+                    .demoAnchor("render.bg.\(bg.rawValue)")  // Demo
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
@@ -150,6 +151,7 @@ struct RenderPanel: View {
                         }
                         .buttonStyle(PressScaleButtonStyle(scale: 0.92))
                         .accessibilityLabel(Text(m.title))
+                        .demoAnchor("render.mat.\(m.rawValue)")  // Demo
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
