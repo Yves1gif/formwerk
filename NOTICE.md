@@ -7,4 +7,4 @@ Formwerk links it statically. Because Formwerk's complete source is published in
 you can rebuild the app with a modified OCCT: change `Vendor/OCCT/src`, run `tools/build-occt.sh`, then build the app.
 
 ## Space Grotesk
-Typeface by Florian Karsten, SIL Open Font License 1.1 (see `Resources/Fonts/SpaceGrotesk-OFL.txt`).
+Typeface by Florian Karsten, SIL Open Font License 1.1 (see `Resources/Licenses/SpaceGrotesk-OFL-1.1.txt`).

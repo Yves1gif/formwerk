@@ -21,7 +21,7 @@ CAD per la stampa 3D su iPad, Mac e iPhone Duo. Paghi una volta, tutto incluso p
 ```
 
 ## Description
-<!-- 1861/4000 characters -->
+<!-- 2041/4000 characters -->
 ```
 Progetta pezzi veri per la tua stampante 3D, direttamente su iPad, Mac e iPhone Duo aperto. Formwerk è un'app CAD precisa: disegna lo schizzo, estrudi, arrotonda gli spigoli e manda il pezzo allo slicer.
 Nessun account, nessun abbonamento, nessun tracciamento. I tuoi progetti restano sul tuo dispositivo.
@@ -56,15 +56,19 @@ Paghi una volta. Tutto incluso, per sempre. Nessun abbonamento, nessun acquisto 
 • Vista AR a grandezza reale
 • Orientamento automatico per la migliore posizione di stampa
 • Strumenti Serie, Svuota e Dividi
+• Importa modelli STL e 3MF e modificali come pezzi tuoi
+• Sweep lungo un percorso e loft tra forme
+• Materiali e vista render per salvare belle immagini
+• Cinque tutorial guidati
 
 APERTO E PRIVATO
 Formwerk è open source (MPL-2.0). Nessun account, nessuna pubblicità, nessun dato raccolto. Tutto funziona sul tuo dispositivo.
 ```
 
 ## Keywords
-<!-- 97/100 bytes (97 characters, 13 terms) -->
+<!-- 95/100 bytes (97 characters, 13 terms) -->
 ```
-stl,3mf,step,slicer,bambu,prusa,stampante,modellazione,progettazione,disegno,schizzo,maker,design
+stl,3mf,step,slicer,filament,3dprint,stampante,modellazione,progettazione,disegno,schizzo,maker
 ```
 
 ## What's New in Version 1.1

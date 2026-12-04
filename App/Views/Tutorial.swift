@@ -347,35 +347,3 @@ struct TutorialCoach: View {
         withAnimation(Theme.Motion.snappy) { run = nil }
     }
 }
-
-// MARK: - Old call sites
-
-/// The steps of the first tutorial, as EditorView used them before the tutorials became a list.
-/// Only here so `@State var tutorialStep: TutorialStep?` and `TutorialCoach(model:step:printShown:)`
-/// keep compiling; remove it once EditorView uses `TutorialRun`.
-enum TutorialStep: Int, CaseIterable {
-    case sketch, rectangle, finishSketch, extrude, height, fillet, print, done
-
-    /// Whether the user has done what this step asks.
-    @MainActor func isDone(_ m: EditorModel, printShown: Bool) -> Bool {
-        let steps = Tutorial.firstPart.steps
-        guard rawValue < steps.count else { return false }
-        return steps[rawValue].isDone(m, TutorialContext(printShown: printShown, baseline: .empty))
-    }
-}
-
-extension TutorialCoach {
-    /// The first tutorial, driven by the old step binding. It has no "Next tutorial" button,
-    /// because the binding can only hold steps of the first one.
-    init(model: EditorModel, step: Binding<TutorialStep?>, printShown: Bool) {
-        _model = ObservedObject(wrappedValue: model)
-        _run = Binding(
-            get: { step.wrappedValue.map { TutorialRun(tutorial: .firstPart, index: $0.rawValue, baseline: .empty) } },
-            set: { new in
-                step.wrappedValue = new.flatMap { TutorialStep(rawValue: min($0.index, TutorialStep.done.rawValue)) }
-            })
-        self.printShown = printShown
-        onNext = nil
-        offersNext = false
-    }
-}

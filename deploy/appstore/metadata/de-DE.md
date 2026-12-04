@@ -21,7 +21,7 @@ CAD für den 3D-Druck auf iPad, Mac und iPhone Duo. Einmal zahlen, alles inklusi
 ```
 
 ## Description
-<!-- 1841/4000 characters -->
+<!-- 2061/4000 characters -->
 ```
 Konstruiere echte Teile für deinen 3D-Drucker, direkt auf dem iPad, dem Mac und dem aufgeklappten iPhone Duo. Formwerk ist ein präzises CAD-Programm: skizzieren, Formen hochziehen, Kanten runden und das Teil an den Slicer schicken.
 Kein Konto, kein Abo, kein Tracking. Deine Modelle bleiben auf deinem Gerät.
@@ -56,15 +56,19 @@ Einmal zahlen. Alles inklusive, für immer. Kein Abo, keine In-App-Käufe, keine
 • AR-Ansicht in echter Grösse
 • Automatisch ausrichten für die beste Druckposition
 • Werkzeuge Muster, Aushöhlen und Teilen
+• STL- und 3MF-Modelle importieren und wie eigene Teile bearbeiten
+• Entlang eines Pfads ziehen (Sweep) und zwischen Formen überblenden (Loft)
+• Materialien und Render-Ansicht für schöne Bilder
+• Fünf geführte Tutorials
 
 OFFEN UND PRIVAT
 Formwerk ist Open Source (MPL-2.0). Kein Konto, keine Werbung, es werden keine Daten gesammelt. Alles läuft auf deinem Gerät.
 ```
 
 ## Keywords
-<!-- 93/100 bytes (93 characters, 13 terms) -->
+<!-- 98/100 bytes (93 characters, 13 terms) -->
 ```
-stl,3mf,step,slicer,bambu,prusa,drucker,modellieren,konstruktion,zeichnen,skizze,maker,design
+stl,3mf,step,slicer,filament,3dprint,drucker,modellieren,konstruktion,zeichnen,skizze,maker,design
 ```
 
 ## What's New in Version 1.1

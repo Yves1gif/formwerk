@@ -21,7 +21,7 @@ La CAO pour l'impression 3D sur iPad, Mac et iPhone Duo. Payez une fois, tout es
 ```
 
 ## Description
-<!-- 1902/4000 characters -->
+<!-- 2115/4000 characters -->
 ```
 Concevez de vraies pièces pour votre imprimante 3D, directement sur iPad, sur Mac et sur l'iPhone Duo déplié. Formwerk est une app de CAO précise : esquissez, extrudez, arrondissez les arêtes et envoyez la pièce à votre trancheur.
 Sans compte, sans abonnement, sans pistage. Vos modèles restent sur votre appareil.
@@ -56,15 +56,19 @@ Payez une fois. Tout est inclus, pour toujours. Sans abonnement, sans achats int
 • Vue AR en taille réelle
 • Orientation automatique pour la meilleure position d'impression
 • Outils Réseau, Évider et Scinder
+• Importez des modèles STL et 3MF et modifiez-les comme vos propres pièces
+• Balayage le long d’un chemin et lissage entre formes
+• Matériaux et vue rendu pour enregistrer de belles images
+• Cinq tutoriels guidés
 
 OUVERT ET PRIVÉ
 Formwerk est open source (MPL-2.0). Pas de compte, pas de pub, aucune donnée collectée. Tout fonctionne sur votre appareil.
 ```
 
 ## Keywords
-<!-- 94/100 bytes (93 characters, 13 terms) -->
+<!-- 99/100 bytes (93 characters, 13 terms) -->
 ```
-stl,3mf,step,trancheur,slicer,bambu,prusa,imprimante,modélisation,conception,dessin,maker,cad
+stl,3mf,step,trancheur,slicer,filament,3dprint,imprimante,modélisation,conception,dessin,maker,cad
 ```
 
 ## What's New in Version 1.1

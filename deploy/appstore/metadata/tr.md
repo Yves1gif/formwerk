@@ -21,7 +21,7 @@ iPad, Mac ve iPhone Duo için 3D baskı CAD'i. Bir kez öde, her şey sonsuza de
 ```
 
 ## Description
-<!-- 1739/4000 characters -->
+<!-- 1950/4000 characters -->
 ```
 3D yazıcın için gerçek parçalar tasarla: doğrudan iPad'de, Mac'te ve açılmış iPhone Duo'da. Formwerk hassas bir CAD uygulaması: eskiz çiz, şekilleri yükselt, kenarları yuvarla ve parçayı dilimleyiciye gönder.
 Hesap yok, abonelik yok, takip yok. Tasarımların cihazında kalır.
@@ -56,15 +56,19 @@ Bir kez öde. Her şey dahil, sonsuza dek. Abonelik yok, uygulama içi satın al
 • Gerçek boyutta AR görünümü
 • En iyi baskı konumu için otomatik yönlendirme
 • Desen, İçini Boşalt ve Böl araçları
+• STL ve 3MF modellerini içe aktar, kendi parçaların gibi düzenle
+• Bir yol boyunca süpürme ve şekiller arasında geçiş (loft)
+• Malzemeler ve güzel görseller kaydetmek için render görünümü
+• Beş rehberli eğitim
 
 AÇIK KAYNAK VE GİZLİLİK
 Formwerk açık kaynaklıdır (MPL-2.0). Hesap yok, reklam yok, hiçbir veri toplanmaz. Her şey cihazında çalışır.
 ```
 
 ## Keywords
-<!-- 95/100 bytes (93 characters, 14 terms) -->
+<!-- 100/100 bytes (93 characters, 14 terms) -->
 ```
-stl,3mf,step,dilimleyici,slicer,bambu,prusa,modelleme,tasarım,çizim,eskiz,maker,model,printer
+stl,3mf,step,dilimleyici,slicer,filament,3dprint,modelleme,tasarım,çizim,eskiz,maker,model,printer
 ```
 
 ## What's New in Version 1.1

@@ -25,6 +25,7 @@ struct EditorView: View {
     #if os(iOS)
     @State private var arFile: ExportedFile?
     @State private var showInputSettings = false
+    @State private var showAbout = false
     #endif
 
     init(document: FormwerkDocument) {
@@ -121,6 +122,11 @@ struct EditorView: View {
             }
         }
         #if os(iOS)
+        .sheet(isPresented: $showAbout) {
+            NavigationStack {
+                AboutView().toolbar { Button("Done") { showAbout = false } }
+            }
+        }
         .sheet(isPresented: $showInputSettings) {
             NavigationStack {
                 InputSettingsView()
@@ -274,6 +280,9 @@ struct EditorView: View {
                 }
                 Button("Tutorials", systemImage: "graduationcap") { showTutorials = true }
                 Button("Help", systemImage: "questionmark.circle") { showWelcome = true }
+                #if os(iOS)
+                Button("About & Licenses", systemImage: "info.circle") { showAbout = true }
+                #endif
                 #if os(iOS)
                 Button("Pencil, Mouse & Keyboard", systemImage: "applepencil") { showInputSettings = true }
                 Divider()

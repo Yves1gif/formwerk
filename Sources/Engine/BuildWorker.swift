@@ -162,6 +162,8 @@ final class BuildWorker: @unchecked Sendable {
             sketchCache[id] = (info.plane, info.regions, built)
         }
         out.sketches = sketches
+        // Forget sketches that no longer exist in the design.
+        sketchCache = sketchCache.filter { sketches[$0.key] != nil }
         return out
     }
 

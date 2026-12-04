@@ -46,7 +46,7 @@ extension EditorModel {
         let bodies = output.bodies.filter { !design.style($0.id).hidden }
         guard !bodies.isEmpty else { show(String(localized: "There is nothing to export yet.")); completion(nil); return }
         let styles = bodies.map { design.style($0.id) }
-        let safeName = name.isEmpty ? "Formwerk" : name
+        let safeName = Self.fileSafeName(name)
         worker.run({ () -> Result<URL, Error> in
             do {
                 let dir = FileManager.default.temporaryDirectory.appendingPathComponent("export-\(UUID().uuidString)")
@@ -81,5 +81,17 @@ extension EditorModel {
             case .failure(let e): self?.show(e.localizedDescription, kind: .error); completion(nil)
             }
         }
+    }
+}
+
+extension EditorModel {
+    /// A name that works as a file name: no folder separators, no leading dots, never empty.
+    nonisolated static func fileSafeName(_ name: String) -> String {
+        var s = name.replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .replacingOccurrences(of: "\0", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        while s.hasPrefix(".") { s.removeFirst() }
+        return s.isEmpty ? "Formwerk" : s
     }
 }

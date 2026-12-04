@@ -436,6 +436,12 @@ enum SketchEdit {
             : sk.addArc(center: c, start: t2, end: t1)
         sk.addConstraint(.tangent, [l1.id, arc])
         sk.addConstraint(.tangent, [l2.id, arc])
+        // Tangency only fixes the centre's distance to each line. To pin the arc ends to the touching
+        // points, a construction radius from the centre to each end stands perpendicular on its line
+        // (a "point on circle" constraint can't do it: at a tangent point it has no grip along the line).
+        let r1 = sk.addLine(c, t1, construction: true), r2 = sk.addLine(c, t2, construction: true)
+        sk.addConstraint(.perpendicular, [r1, l1.id])
+        sk.addConstraint(.perpendicular, [r2, l2.id])
         sk.addConstraint(.pointOnCurve, [pid, l1.id])
         sk.addConstraint(.pointOnCurve, [pid, l2.id])
         let dim = sk.addConstraint(.radius, [arc], value: r)

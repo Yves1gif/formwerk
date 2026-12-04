@@ -59,6 +59,8 @@ targets:
       path: Resources/Info.plist
       properties:
         CFBundleDisplayName: Formwerk
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.graphics-design
         ITSAppUsesNonExemptEncryption: false
         LSSupportsOpeningDocumentsInPlace: true
@@ -120,7 +122,7 @@ targets:
         ARCHS[sdk=macosx*]: arm64
         LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]: ["$(inherited)", "@executable_path/../Frameworks"]
         LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]: ["$(inherited)", "@executable_path/Frameworks"]
-        INFOPLIST_KEY_NSHumanReadableCopyright: "Free and open source (MPL-2.0)"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Open source (MPL-2.0)"
 
   FormwerkTests:
     type: bundle.unit-test

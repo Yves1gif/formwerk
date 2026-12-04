@@ -2257,6 +2257,100 @@
         }
       }
     },
+    "About & Licenses": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حول التطبيق والتراخيص"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über & Lizenzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de y licencias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos et licences"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परिचय और लाइसेंस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentang & Lisensi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info e licenze"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "情報とライセンス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정보 및 라이선스"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over en licenties"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O aplikacji i licencje"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre e licenças"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakkında ve lisanslar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于与许可"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關於與授權"
+          }
+        }
+      }
+    },
     "Add": {
       "localizations": {
         "ar": {
@@ -4806,7 +4900,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blaue Teile sind noch beweglich. Füge Bemaßungen hinzu, um sie festzulegen."
+            "value": "Blaue Teile sind noch beweglich. Füge Bemassungen hinzu, um sie festzulegen."
           }
         },
         "es": {
@@ -5637,100 +5731,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "有蓋的盒子"
-          }
-        }
-      }
-    },
-    "Buy for %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شراء مقابل %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für %@ kaufen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprar por %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acheter pour %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ में ख़रीदें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beli seharga %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acquista per %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@で購入"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에 구입"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopen voor %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kup za %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprar por %@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ karşılığında satın al"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以 %@ 购买"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以 %@ 購買"
           }
         }
       }
@@ -6968,7 +6968,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schließen"
+            "value": "Schliessen"
           }
         },
         "es": {
@@ -7423,100 +7423,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "顏色"
-          }
-        }
-      }
-    },
-    "Colours and bodies for your slicer, exact geometry for other CAD apps.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الألوان والأجسام لبرنامج التقطيع، وهندسة دقيقة لتطبيقات CAD الأخرى."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farben und Körper für deinen Slicer, exakte Geometrie für andere CAD-Apps."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colores y cuerpos para tu laminador, geometría exacta para otras apps CAD."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couleurs et corps pour votre trancheur, géométrie exacte pour les autres apps de CAO."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्लाइसर के लिए रंग और बॉडी, दूसरे CAD ऐप्स के लिए सटीक ज्यामिति।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warna dan bodi untuk slicer, geometri persis untuk aplikasi CAD lain."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colori e corpi per il tuo slicer, geometria esatta per altre app CAD."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スライサー向けに色とボディを保持し、他のCADアプリには正確な形状を渡せます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "슬라이서에는 색상과 바디를, 다른 CAD 앱에는 정확한 형상을 전달합니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kleuren en lichamen voor je slicer, exacte geometrie voor andere CAD-apps."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kolory i bryły dla slicera, dokładna geometria dla innych aplikacji CAD."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cores e corpos para seu fatiador, geometria exata para outros apps de CAD."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dilimleyicin için renkler ve gövdeler, diğer CAD uygulamaları için tam geometri."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "为切片软件保留颜色和实体，为其他 CAD 应用提供精确几何。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "為切片軟體保留顏色和實體，為其他 CAD App 提供精確幾何。"
           }
         }
       }
@@ -9412,7 +9318,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bemaßung"
+            "value": "Bemassung"
           }
         },
         "es": {
@@ -10070,7 +9976,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ziehe den Pfeil: nach außen fügt Material hinzu, nach innen entfernt es."
+            "value": "Ziehe den Pfeil: nach aussen fügt Material hinzu, nach innen entfernt es."
           }
         },
         "es": {
@@ -12221,194 +12127,6 @@
         }
       }
     },
-    "Estimate": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تقدير"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schätzung"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimación"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimation"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अनुमान"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Perkiraan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stima"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見積もり"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "예상"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schatting"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szacunek"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimativa"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahmin"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "估算"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "估算"
-          }
-        }
-      }
-    },
-    "Everything else stays free.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل شيء آخر يبقى مجانيًا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles andere bleibt kostenlos."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo lo demás sigue siendo gratis."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout le reste reste gratuit."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बाक़ी सब कुछ मुफ़्त रहेगा।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semua yang lain tetap gratis."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutto il resto resta gratis."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "それ以外はすべて無料のままです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나머지는 모두 무료로 유지됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al het andere blijft gratis."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cała reszta pozostaje za darmo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo o resto continua grátis."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geri kalan her şey ücretsiz kalır."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "其他一切仍然免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "其他一切仍然免費。"
-          }
-        }
-      }
-    },
     "Everything stays editable: tap any step in the timeline to change it.": {
       "localizations": {
         "ar": {
@@ -12781,100 +12499,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯出 %@"
-          }
-        }
-      }
-    },
-    "Export 3MF, STEP, OBJ and USDZ": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التصدير إلى 3MF وSTEP وOBJ وUSDZ"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export als 3MF, STEP, OBJ und USDZ"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exporta a 3MF, STEP, OBJ y USDZ"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export 3MF, STEP, OBJ et USDZ"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3MF, STEP, OBJ और USDZ में एक्सपोर्ट"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekspor ke 3MF, STEP, OBJ, dan USDZ"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esporta in 3MF, STEP, OBJ e USDZ"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3MF・STEP・OBJ・USDZで書き出し"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3MF, STEP, OBJ, USDZ로 내보내기"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exporteer naar 3MF, STEP, OBJ en USDZ"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eksport do 3MF, STEP, OBJ i USDZ"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exporte em 3MF, STEP, OBJ e USDZ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3MF, STEP, OBJ ve USDZ olarak dışa aktar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导出 3MF、STEP、OBJ 和 USDZ"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "輸出 3MF、STEP、OBJ 和 USDZ"
           }
         }
       }
@@ -13533,100 +13157,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "圓角；未選取任何內容時顯示全部"
-          }
-        }
-      }
-    },
-    "Finds the way round with the least overhang.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يجد الاتجاه الذي فيه أقل بروز."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Findet die Ausrichtung mit dem wenigsten Überhang."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encuentra la orientación con menos voladizo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trouve l’orientation avec le moins de porte-à-faux."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सबसे कम ओवरहैंग वाला रुख़ ढूँढता है।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menemukan posisi dengan overhang paling sedikit."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trova l’orientamento con meno sbalzi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オーバーハングが最も少ない向きを見つけます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오버행이 가장 적은 방향을 찾아 줍니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vindt de stand met de minste overhang."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Znajduje ułożenie z najmniejszym nawisem."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encontra a orientação com menos balanço."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En az çıkıntılı yönü bulur."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "找到悬垂最少的摆放方向。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "找到懸垂最少的擺放方向。"
           }
         }
       }
@@ -14853,194 +14383,6 @@
         }
       }
     },
-    "Formwerk Pro": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro"
-          }
-        }
-      }
-    },
-    "Formwerk Pro is unlocked. Thank you!": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم فتح Formwerk Pro. شكرًا لك!"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro ist freigeschaltet. Danke!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro está desbloqueado. ¡Gracias!"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro est débloqué. Merci !"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro अनलॉक हो गया। धन्यवाद!"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro sudah terbuka. Terima kasih!"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro è sbloccato. Grazie!"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Proのロックが解除されました。ありがとうございます！"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro가 잠금 해제되었습니다. 감사합니다!"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro is ontgrendeld. Bedankt!"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro jest odblokowany. Dziękujemy!"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Formwerk Pro foi liberado. Obrigado!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro açıldı. Teşekkürler!"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro 已解锁。谢谢！"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro 已解鎖。謝謝！"
-          }
-        }
-      }
-    },
     "Formwerk can't open this kind of file.": {
       "localizations": {
         "ar": {
@@ -15135,96 +14477,96 @@
         }
       }
     },
-    "Formwerk is free and open source (MPL-2.0).": {
+    "Formwerk is open source (MPL-2.0).": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk مجاني ومفتوح المصدر (MPL-2.0)."
+            "value": "Formwerk مفتوح المصدر (MPL-2.0)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk ist kostenlos und Open Source (MPL-2.0)."
+            "value": "Formwerk ist Open Source (MPL-2.0)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk es gratuito y de código abierto (MPL-2.0)."
+            "value": "Formwerk es de código abierto (MPL-2.0)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk est gratuit et open source (MPL-2.0)."
+            "value": "Formwerk est open source (MPL-2.0)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk मुफ़्त और ओपन सोर्स है (MPL-2.0)।"
+            "value": "Formwerk ओपन सोर्स है (MPL-2.0)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk gratis dan open source (MPL-2.0)."
+            "value": "Formwerk adalah open source (MPL-2.0)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk è gratuito e open source (MPL-2.0)."
+            "value": "Formwerk è open source (MPL-2.0)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerkは無料のオープンソースです(MPL-2.0)。"
+            "value": "Formwerkはオープンソースです（MPL-2.0）。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk는 무료 오픈 소스(MPL-2.0)입니다."
+            "value": "Formwerk는 오픈 소스입니다(MPL-2.0)."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk is gratis en open source (MPL-2.0)."
+            "value": "Formwerk is open source (MPL-2.0)."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk jest darmowy i ma otwarty kod źródłowy (MPL-2.0)."
+            "value": "Formwerk jest open source (MPL-2.0)."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Formwerk é gratuito e de código aberto (MPL-2.0)."
+            "value": "O Formwerk é código aberto (MPL-2.0)."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk ücretsiz ve açık kaynaklıdır (MPL-2.0)."
+            "value": "Formwerk açık kaynaklıdır (MPL-2.0)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk 免费且开源（MPL-2.0）。"
+            "value": "Formwerk 是开源软件（MPL-2.0）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formwerk 免費且開放原始碼（MPL-2.0）。"
+            "value": "Formwerk 是開放原始碼軟體（MPL-2.0）。"
           }
         }
       }
@@ -15695,100 +15037,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fusion 360"
-          }
-        }
-      }
-    },
-    "Geometry by Open CASCADE Technology (LGPL-2.1).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الهندسة بواسطة Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometrie von Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometría de Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Géométrie par Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ज्यामिति: Open CASCADE Technology (LGPL-2.1)।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometri oleh Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometria di Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ジオメトリはOpen CASCADE Technology (LGPL-2.1)によるものです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "지오메트리: Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometrie door Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometria: Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometria por Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geometri: Open CASCADE Technology (LGPL-2.1)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "几何内核由 Open CASCADE Technology 提供（LGPL-2.1）。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "幾何核心由 Open CASCADE Technology 提供（LGPL-2.1）。"
           }
         }
       }
@@ -17673,288 +16921,6 @@
         }
       }
     },
-    "Import STEP": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استيراد STEP"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP importieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar STEP"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importer STEP"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP आयात करें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impor STEP"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa STEP"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEPを読み込む"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP 가져오기"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importeer STEP"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importuj STEP"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar STEP"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP içe aktar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入 STEP"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匯入 STEP"
-          }
-        }
-      }
-    },
-    "Import STEP files": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استيراد ملفات STEP"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP-Dateien importieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa archivos STEP"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importer des fichiers STEP"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP फ़ाइलें इम्पोर्ट करें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impor file STEP"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa file STEP"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEPファイルの読み込み"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP 파일 가져오기"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP-bestanden importeren"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import plików STEP"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importe arquivos STEP"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP dosyalarını içe aktar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入 STEP 文件"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "輸入 STEP 檔案"
-          }
-        }
-      }
-    },
-    "Import STEP…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استيراد STEP…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP importieren …"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar STEP…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importer STEP…"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP आयात करें…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impor STEP…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa STEP…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEPを読み込む…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP 가져오기…"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importeer STEP…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importuj STEP…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar STEP…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STEP İçe Aktar…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入 STEP…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匯入 STEP…"
-          }
-        }
-      }
-    },
     "Import…": {
       "localizations": {
         "ar": {
@@ -19459,6 +18425,100 @@
         }
       }
     },
+    "LGPL 2.1": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1"
+          }
+        }
+      }
+    },
     "Lay flat": {
       "localizations": {
         "ar": {
@@ -19929,6 +18989,100 @@
         }
       }
     },
+    "Licenses": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التراخيص"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lizenzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licencias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licences"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाइसेंस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisensi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenze"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライセンス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이선스"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenties"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licencje"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenças"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisanslar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "许可"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授權"
+          }
+        }
+      }
+    },
     "Lid too tight or too loose? Tap its Box step in the timeline and change the size by 0.1 mm.": {
       "localizations": {
         "ar": {
@@ -20207,100 +19361,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "直線"
-          }
-        }
-      }
-    },
-    "Loading price…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ تحميل السعر…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preis wird geladen …"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargando el precio…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chargement du prix…"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "क़ीमत लोड हो रही है…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memuat harga…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caricamento del prezzo…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "価格を読み込み中…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "가격 불러오는 중…"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijs laden…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wczytywanie ceny…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carregando o preço…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiyat yükleniyor…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在载入价格…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在載入價格…"
           }
         }
       }
@@ -22091,6 +21151,100 @@
         }
       }
     },
+    "Mozilla Public License 2.0": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mozilla Public License 2.0"
+          }
+        }
+      }
+    },
     "Needs a check": {
       "localizations": {
         "ar": {
@@ -22749,100 +21903,6 @@
         }
       }
     },
-    "No earlier purchase was found for this Apple Account.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يتم العثور على عملية شراء سابقة لحساب Apple هذا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für diesen Apple Account wurde kein früherer Kauf gefunden."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se encontró ninguna compra anterior para esta cuenta de Apple."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun achat précédent n’a été trouvé pour ce compte Apple."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इस Apple खाते के लिए कोई पिछली ख़रीद नहीं मिली।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak ditemukan pembelian sebelumnya untuk Akun Apple ini."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun acquisto precedente trovato per questo Apple Account."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このApple Accountでは以前の購入が見つかりませんでした。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 Apple 계정에서 이전 구입 항목을 찾지 못했습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er is geen eerdere aankoop gevonden voor dit Apple Account."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie znaleziono wcześniejszego zakupu dla tego Konta Apple."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhuma compra anterior foi encontrada para esta Conta Apple."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu Apple Hesabı için önceki bir satın alma bulunamadı."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未找到此 Apple 账户之前的购买记录。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "找不到此 Apple 帳號先前的購買記錄。"
-          }
-        }
-      }
-    },
     "No path yet": {
       "localizations": {
         "ar": {
@@ -23121,100 +22181,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "標準"
-          }
-        }
-      }
-    },
-    "Not now": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ليس الآن"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht jetzt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahora no"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas maintenant"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अभी नहीं"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nanti saja"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non ora"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今はしない"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나중에"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niet nu"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie teraz"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agora não"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şimdi değil"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以后再说"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以後再說"
           }
         }
       }
@@ -23595,100 +22561,6 @@
         }
       }
     },
-    "On iPad and iPhone: place your part on the desk at real size.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "على iPad وiPhone: ضع قطعتك على المكتب بحجمها الحقيقي."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf iPad und iPhone: Stell dein Teil in Originalgrösse auf den Tisch."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En iPad y iPhone: coloca tu pieza sobre la mesa a tamaño real."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur iPad et iPhone : posez votre pièce sur le bureau en taille réelle."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPad और iPhone पर: अपने पार्ट को असली आकार में मेज़ पर रखें।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di iPad dan iPhone: letakkan komponenmu di meja dalam ukuran asli."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Su iPad e iPhone: metti la tua parte sulla scrivania a grandezza reale."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPadとiPhoneで：パーツを実寸で机の上に置いて確認できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPad와 iPhone에서: 부품을 실제 크기로 책상 위에 놓아 보세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Op iPad en iPhone: zet je onderdeel op ware grootte op je bureau."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na iPadzie i iPhonie: postaw część na biurku w rzeczywistym rozmiarze."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No iPad e iPhone: coloque sua peça na mesa em tamanho real."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPad ve iPhone'da: parçanı gerçek boyutta masana yerleştir."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 iPad 和 iPhone 上：把零件按真实尺寸放到桌面上。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 iPad 和 iPhone 上：把零件按真實尺寸放到桌面上。"
-          }
-        }
-      }
-    },
     "On line": {
       "localizations": {
         "ar": {
@@ -24065,100 +22937,6 @@
         }
       }
     },
-    "One-time purchase, no subscription.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شراء لمرة واحدة، بلا اشتراك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmaliger Kauf, kein Abo."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compra única, sin suscripción."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Achat unique, sans abonnement."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "एक बार की ख़रीद, कोई सब्सक्रिप्शन नहीं।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pembelian sekali, bukan langganan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acquisto unico, nessun abbonamento."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切りです。サブスクリプションではありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "한 번만 구입하며 구독이 아닙니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eenmalige aankoop, geen abonnement."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jednorazowy zakup, bez subskrypcji."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compra única, sem assinatura."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tek seferlik satın alma, abonelik yok."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次性购买，不是订阅。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次性購買，不是訂閱。"
-          }
-        }
-      }
-    },
     "Only Apple Pencil draws": {
       "localizations": {
         "ar": {
@@ -24343,6 +23121,288 @@
           "stringUnit": {
             "state": "translated",
             "value": "只連接了外輪廓。形狀內部的孔已被忽略。"
+          }
+        }
+      }
+    },
+    "Open CASCADE Technology is used unmodified and linked into the app. Because Formwerk's complete source and build scripts are public, you can rebuild the app with your own version of the library.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُستخدم Open CASCADE Technology دون تعديل وهي مرتبطة بالتطبيق. ولأن الشيفرة المصدرية الكاملة لـ Formwerk وسكربتات البناء متاحة للعموم، يمكنك إعادة بناء التطبيق بإصدارك الخاص من المكتبة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology wird unverändert verwendet und in die App eingebunden. Weil der komplette Quellcode und die Build-Skripte von Formwerk öffentlich sind, kannst du die App mit deiner eigenen Version der Bibliothek neu bauen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology se usa sin modificar y está enlazado en la app. Como todo el código fuente y los scripts de compilación de Formwerk son públicos, puedes recompilar la app con tu propia versión de la biblioteca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology est utilisé sans modification et lié à l’app. Comme tout le code source et les scripts de build de Formwerk sont publics, vous pouvez recompiler l’app avec votre propre version de la bibliothèque."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology बिना बदलाव के ऐप में जोड़ी गई है। Formwerk का पूरा सोर्स कोड और बिल्ड स्क्रिप्ट सार्वजनिक हैं, इसलिए आप लाइब्रेरी के अपने संस्करण के साथ ऐप को फिर से बना सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology digunakan tanpa perubahan dan ditautkan ke aplikasi. Karena seluruh kode sumber dan skrip build Formwerk bersifat publik, kamu bisa membangun ulang aplikasi dengan versi pustakamu sendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology è usato senza modifiche e collegato all’app. Poiché il codice sorgente completo e gli script di build di Formwerk sono pubblici, puoi ricompilare l’app con la tua versione della libreria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technologyは改変せずにアプリにリンクしています。Formwerkのソースコードとビルドスクリプトはすべて公開されているので、ライブラリを独自のバージョンに差し替えてアプリを再ビルドできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology는 수정 없이 앱에 링크되어 있습니다. Formwerk의 전체 소스 코드와 빌드 스크립트가 공개되어 있으므로 원하는 라이브러리 버전으로 앱을 다시 빌드할 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology wordt ongewijzigd gebruikt en in de app gelinkt. Omdat de volledige broncode en buildscripts van Formwerk openbaar zijn, kun je de app opnieuw bouwen met je eigen versie van de bibliotheek."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology jest używane bez zmian i dołączone do aplikacji. Ponieważ pełny kod źródłowy i skrypty budowania Formwerk są publiczne, możesz zbudować aplikację z własną wersją biblioteki."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open CASCADE Technology é usado sem modificações e vinculado ao app. Como todo o código-fonte e os scripts de build do Formwerk são públicos, você pode recompilar o app com sua própria versão da biblioteca."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology değiştirilmeden kullanılır ve uygulamaya bağlanır. Formwerk’ün tüm kaynak kodu ve derleme betikleri açık olduğundan uygulamayı kütüphanenin kendi sürümünle yeniden derleyebilirsin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology 未经修改并链接到本应用中。由于 Formwerk 的完整源代码和构建脚本都是公开的，你可以使用自己版本的库重新构建本应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE Technology 未經修改並連結到本 App 中。由於 Formwerk 的完整原始碼和建置指令碼都已公開，你可以用自己版本的程式庫重新建置本 App。"
+          }
+        }
+      }
+    },
+    "Open CASCADE exception to the LGPL": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استثناء Open CASCADE من LGPL"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-CASCADE-Ausnahme zur LGPL"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excepción de Open CASCADE a la LGPL"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exception Open CASCADE à la LGPL"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL के लिए Open CASCADE अपवाद"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengecualian Open CASCADE untuk LGPL"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eccezione Open CASCADE alla LGPL"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPLに対するOpen CASCADE例外"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL에 대한 Open CASCADE 예외"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE-uitzondering op de LGPL"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyjątek Open CASCADE do LGPL"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exceção Open CASCADE à LGPL"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL için Open CASCADE istisnası"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 的 Open CASCADE 例外条款"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 的 Open CASCADE 例外條款"
+          }
+        }
+      }
+    },
+    "Open CASCADE source": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشيفرة المصدرية لـ Open CASCADE"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-CASCADE-Quellcode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código fuente de Open CASCADE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code source d’Open CASCADE"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE सोर्स कोड"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode sumber Open CASCADE"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice sorgente di Open CASCADE"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADEのソースコード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE 소스 코드"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Broncode van Open CASCADE"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod źródłowy Open CASCADE"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código-fonte do Open CASCADE"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE kaynak kodu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE 源代码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CASCADE 原始碼"
           }
         }
       }
@@ -24625,100 +23685,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "開口盒"
-          }
-        }
-      }
-    },
-    "Open parts from other CAD apps and keep working on them.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح قطعًا من تطبيقات CAD أخرى وتابع العمل عليها."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne Teile aus anderen CAD-Apps und arbeite daran weiter."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre piezas de otras apps CAD y sigue trabajando en ellas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez des pièces d’autres apps de CAO et continuez à les modifier."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दूसरे CAD ऐप्स के पार्ट खोलें और उन पर काम जारी रखें।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buka komponen dari aplikasi CAD lain dan lanjutkan pengerjaannya."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri parti da altre app CAD e continua a lavorarci."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "他のCADアプリのパーツを開いて、そのまま作業を続けられます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 CAD 앱의 부품을 열고 계속 작업하세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open onderdelen uit andere CAD-apps en werk er verder aan."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwieraj części z innych aplikacji CAD i pracuj nad nimi dalej."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abra peças de outros apps de CAD e continue trabalhando nelas."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diğer CAD uygulamalarından parçaları aç ve üzerinde çalışmaya devam et."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开其他 CAD 应用中的零件并继续编辑。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打開其他 CAD App 中的零件並繼續編輯。"
           }
         }
       }
@@ -25851,194 +24817,6 @@
         }
       }
     },
-    "Pattern, Hollow and Split": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النمط والتفريغ والتقسيم"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muster, Aushöhlen und Teilen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patrón, Vaciar y Dividir"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Répétition, Évider et Diviser"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पैटर्न, खोखला और बाँटें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pola, Cangkang, dan Belah"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serie, Svuota e Dividi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パターン・中空・分割"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "패턴, 속 비우기, 분할"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patroon, Uithollen en Splits"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szyk, Skorupa i Podziel"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Padrão, Oco e Dividir"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desen, Kabuk ve Böl"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "阵列、抽壳和分割"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "陣列、抽殼和分割"
-          }
-        }
-      }
-    },
-    "Pay once. Yours on iPad, iPhone and Mac.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ادفع مرة واحدة. لك على iPad وiPhone وMac."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal zahlen. Deins auf iPad, iPhone und Mac."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paga una vez. Tuyo en iPad, iPhone y Mac."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payez une fois. À vous sur iPad, iPhone et Mac."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "एक बार भुगतान करें। iPad, iPhone और Mac पर आपका।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bayar sekali. Milikmu di iPad, iPhone, dan Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paghi una volta. Tuo su iPad, iPhone e Mac."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一度の購入で、iPad・iPhone・Macのすべてで使えます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "한 번 결제로 iPad, iPhone, Mac에서 모두 사용하세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eén keer betalen. Van jou op iPad, iPhone en Mac."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Płacisz raz. Twoje na iPadzie, iPhonie i Macu."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pague uma vez. Seu no iPad, iPhone e Mac."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bir kez öde. iPad, iPhone ve Mac'te senin."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次付费，iPad、iPhone 和 Mac 上都归你所有。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次付費，iPad、iPhone 和 Mac 上都屬於你。"
-          }
-        }
-      }
-    },
     "Pencil haptics": {
       "localizations": {
         "ar": {
@@ -26614,7 +25392,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle Bemaßung. Tippe auf den Boden und gib 80 ein. Tippe auf die Lippe und gib 12 ein. Die Form folgt deinen Zahlen."
+            "value": "Wähle Bemassung. Tippe auf den Boden und gib 80 ein. Tippe auf die Lippe und gib 12 ein. Die Form folgt deinen Zahlen."
           }
         },
         "es": {
@@ -28671,100 +27449,6 @@
         }
       }
     },
-    "Repeat bodies, hollow them out to save filament, cut big parts to fit your printer.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كرّر الأجسام، وفرّغها لتوفير الخيوط، وقسّم القطع الكبيرة لتناسب طابعتك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Körper wiederholen, aushöhlen um Filament zu sparen, grosse Teile passend für deinen Drucker zerteilen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repite cuerpos, vacíalos para ahorrar filamento y corta piezas grandes para que quepan en tu impresora."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Répétez des corps, évidez-les pour économiser du filament, coupez les grandes pièces à la taille de votre imprimante."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बॉडी दोहराएँ, फ़िलामेंट बचाने के लिए खोखला करें, बड़े पार्ट को प्रिंटर के हिसाब से काटें।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ulangi bodi, buat cangkang untuk hemat filamen, belah komponen besar agar muat di printermu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ripeti i corpi, svuotali per risparmiare filamento, taglia le parti grandi per la tua stampante."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ボディを繰り返し、中空にしてフィラメントを節約し、大きなパーツをプリンターに収まるよう分割できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "바디를 반복하고, 속을 비워 필라멘트를 아끼고, 큰 부품을 프린터에 맞게 나누세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herhaal lichamen, hol ze uit om filament te besparen, snij grote onderdelen zodat ze in je printer passen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Powielaj bryły, wydrążaj je, by oszczędzić filament, dziel duże części, by zmieściły się w drukarce."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repita corpos, deixe-os ocos para economizar filamento e corte peças grandes para caber na sua impressora."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gövdeleri tekrarla, filament tasarrufu için içlerini boşalt, büyük parçaları yazıcına sığacak şekilde böl."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重复实体、抽壳以节省耗材，把大零件切分成适合打印机的尺寸。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複實體、抽殼以節省線材，把大零件切分成適合印表機的尺寸。"
-          }
-        }
-      }
-    },
     "Repeat the last tool": {
       "localizations": {
         "ar": {
@@ -28949,100 +27633,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "樹脂"
-          }
-        }
-      }
-    },
-    "Restore Purchases": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استعادة المشتريات"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Käufe wiederherstellen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurar compras"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurer les achats"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ख़रीदारी बहाल करें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulihkan Pembelian"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ripristina acquisti"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を復元"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "구입 항목 복원"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aankopen herstellen"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przywróć zakupy"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurar compras"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satın alımları geri yükle"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "恢复购买"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "恢復購買"
           }
         }
       }
@@ -30171,6 +28761,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "橡膠 (TPU)"
+          }
+        }
+      }
+    },
+    "SIL Open Font License 1.1": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIL Open Font License 1.1"
           }
         }
       }
@@ -31972,7 +30656,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurzbefehle: K Skizze, L Linie, R Rechteck, C Kreis, D Bemaßung, Esc zum Beenden."
+            "value": "Kurzbefehle: K Skizze, L Linie, R Rechteck, C Kreis, D Bemassung, Esc zum Beenden."
           }
         },
         "es": {
@@ -33100,7 +31784,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Größe"
+            "value": "Grösse"
           }
         },
         "es": {
@@ -33555,100 +32239,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "繪製側視草圖"
-          }
-        }
-      }
-    },
-    "Sketching, all modelling tools, templates, the print check and STL export. No limits, no ads.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرسم، وكل أدوات النمذجة، والقوالب، وفحص الطباعة، والتصدير إلى STL. بلا حدود وبلا إعلانات."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skizzieren, alle Modellierwerkzeuge, Vorlagen, die Druckprüfung und der STL-Export. Ohne Limits, ohne Werbung."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bocetos, todas las herramientas de modelado, las plantillas, la revisión de impresión y la exportación STL. Sin límites y sin anuncios."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esquisses, tous les outils de modélisation, les modèles, la vérification d’impression et l’export STL. Sans limites, sans publicité."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्केचिंग, सभी मॉडलिंग टूल, टेम्पलेट, प्रिंट जाँच और STL एक्सपोर्ट। कोई सीमा नहीं, कोई विज्ञापन नहीं।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Membuat sketsa, semua alat pemodelan, templat, pemeriksaan cetak, dan ekspor STL. Tanpa batas, tanpa iklan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schizzi, tutti gli strumenti di modellazione, i modelli, il controllo di stampa e l’esportazione STL. Senza limiti, senza pubblicità."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スケッチ、すべてのモデリングツール、テンプレート、印刷チェック、STL書き出し。制限なし、広告なしです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스케치, 모든 모델링 도구, 템플릿, 출력 점검, STL 내보내기. 제한도 광고도 없습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schetsen, alle modelleergereedschappen, sjablonen, de printcontrole en STL-export. Geen limieten, geen advertenties."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szkicowanie, wszystkie narzędzia do modelowania, szablony, kontrola wydruku i eksport STL. Bez limitów, bez reklam."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esboços, todas as ferramentas de modelagem, modelos, a verificação de impressão e a exportação STL. Sem limites, sem anúncios."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eskiz, tüm modelleme araçları, şablonlar, baskı kontrolü ve STL dışa aktarma. Sınırsız, reklamsız."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "草图、所有建模工具、模板、打印检查和 STL 导出。没有限制，没有广告。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "草圖、所有建模工具、範本、列印檢查和 STL 輸出。沒有限制，沒有廣告。"
           }
         }
       }
@@ -34687,6 +33277,100 @@
         }
       }
     },
+    "Space Grotesk source": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصدر Space Grotesk"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space-Grotesk-Quellcode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente de Space Grotesk"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources de Space Grotesk"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Grotesk सोर्स"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumber Space Grotesk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorgenti di Space Grotesk"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Groteskのソース"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Grotesk 소스"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bron van Space Grotesk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Źródła Space Grotesk"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código-fonte da Space Grotesk"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Grotesk kaynağı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Grotesk 源文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Grotesk 原始檔"
+          }
+        }
+      }
+    },
     "Spacing": {
       "localizations": {
         "ar": {
@@ -35356,7 +34040,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weiter mit Bemaßung: Tippe auf den Boden, dann auf die schräge Rückwand, und gib 70 ein. Jetzt steht sie in genau 70°."
+            "value": "Weiter mit Bemassung: Tippe auf den Boden, dann auf die schräge Rückwand, und gib 70 ein. Jetzt steht sie in genau 70°."
           }
         },
         "es": {
@@ -37612,7 +36296,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf eine Linie, einen Kreis oder zwei Punkte, um eine Bemaßung hinzuzufügen."
+            "value": "Tippe auf eine Linie, einen Kreis oder zwei Punkte, um eine Bemassung hinzuzufügen."
           }
         },
         "es": {
@@ -39868,7 +38552,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf den Anfang, dann auf jeden weiteren Punkt. Tippe auf den ersten Punkt, um zu schließen."
+            "value": "Tippe auf den Anfang, dann auf jeden weiteren Punkt. Tippe auf den ersten Punkt, um zu schliessen."
           }
         },
         "es": {
@@ -40244,7 +38928,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf die obere Fläche und dann auf Text. Gib im Bedienfeld deinen Namen ein, stelle Größe so ein, dass er passt, und tippe auf Fertig."
+            "value": "Tippe auf die obere Fläche und dann auf Text. Gib im Bedienfeld deinen Namen ein, stelle Grösse so ein, dass er passt, und tippe auf Fertig."
           }
         },
         "es": {
@@ -40996,7 +39680,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Größe passt nicht zu den anderen Bedingungen."
+            "value": "Diese Grösse passt nicht zu den anderen Bedingungen."
           }
         },
         "es": {
@@ -41075,100 +39759,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "該尺寸與其他約束不符。"
-          }
-        }
-      }
-    },
-    "The App Store can't be reached right now. Please try again later.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعذّر الوصول إلى App Store الآن. يُرجى المحاولة لاحقًا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der App Store ist gerade nicht erreichbar. Bitte versuch es später noch einmal."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se puede conectar con el App Store ahora. Inténtalo más tarde."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’App Store est injoignable pour le moment. Réessayez plus tard."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अभी App Store से जुड़ नहीं पा रहे। कृपया बाद में फिर कोशिश करें।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Store tidak dapat dijangkau sekarang. Coba lagi nanti."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al momento l’App Store non è raggiungibile. Riprova più tardi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在App Storeに接続できません。しばらくしてからもう一度お試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "지금은 App Store에 연결할 수 없습니다. 나중에 다시 시도해 주세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De App Store is nu niet bereikbaar. Probeer het later opnieuw."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie można teraz połączyć się z App Store. Spróbuj ponownie później."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível acessar a App Store agora. Tente novamente mais tarde."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Store'a şu anda ulaşılamıyor. Lütfen daha sonra tekrar dene."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前无法连接 App Store。请稍后再试。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前無法連線 App Store。請稍後再試。"
           }
         }
       }
@@ -42485,100 +41075,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "該平面未穿過此實體。"
-          }
-        }
-      }
-    },
-    "The purchase didn't go through: %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم تكتمل عملية الشراء: %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Kauf hat nicht geklappt: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La compra no se completó: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’achat n’a pas abouti : %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ख़रीद पूरी नहीं हुई: %@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pembelian tidak berhasil: %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’acquisto non è andato a buon fine: %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を完了できませんでした：%@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "구입을 완료하지 못했습니다: %@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De aankoop is niet gelukt: %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zakup się nie powiódł: %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A compra não foi concluída: %@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satın alma gerçekleşmedi: %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "购买未完成：%@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購買未完成：%@"
           }
         }
       }
@@ -44557,100 +43053,6 @@
         }
       }
     },
-    "Three steps from idea to print. Free, no account, no limits.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ثلاث خطوات من الفكرة إلى الطباعة. مجاني، بلا حساب، بلا حدود."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drei Schritte von der Idee zum Druck. Kostenlos, ohne Konto, ohne Limits."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tres pasos de la idea a la impresión. Gratis, sin cuenta y sin límites."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trois étapes de l’idée à l’impression. Gratuit, sans compte, sans limites."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "विचार से प्रिंट तक तीन चरण। मुफ़्त, बिना अकाउंट, बिना सीमा।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiga langkah dari ide ke cetak. Gratis, tanpa akun, tanpa batas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tre passi dall’idea alla stampa. Gratis, senza account, senza limiti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アイデアから印刷まで3ステップ。無料で、アカウント不要、制限なしです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아이디어에서 출력까지 세 단계. 무료, 계정 불필요, 제한 없음."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drie stappen van idee tot print. Gratis, geen account, geen limieten."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trzy kroki od pomysłu do wydruku. Za darmo, bez konta, bez limitów."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Três etapas da ideia à impressão. Grátis, sem conta, sem limites."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fikirden baskıya üç adım. Ücretsiz, hesapsız, sınırsız."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从创意到打印只需三步。免费、无需账户、没有限制。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "從創意到列印只需三步。免費、無需帳號、沒有限制。"
-          }
-        }
-      }
-    },
     "Three steps from idea to print. No account, no ads, no subscription.": {
       "localizations": {
         "ar": {
@@ -45132,7 +43534,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu groß für den %@ (%@ × %@ × %@ mm)."
+            "value": "Zu gross für den %@ (%@ × %@ × %@ mm)."
           }
         },
         "es": {
@@ -45226,7 +43628,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "So herum zu groß für den %@, aber um 90° gedreht passt es."
+            "value": "So herum zu gross für den %@, aber um 90° gedreht passt es."
           }
         },
         "es": {
@@ -45869,100 +44271,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "修剪"
-          }
-        }
-      }
-    },
-    "Try Again": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حاول مرة أخرى"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erneut versuchen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reintentar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "फिर से कोशिश करें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coba lagi"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再試行"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 시도"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opnieuw proberen"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spróbuj ponownie"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tentar de novo"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tekrar dene"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重试"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重試"
           }
         }
       }
@@ -46730,7 +45038,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib die Größe ein. Du kannst sie jederzeit in der Zeitleiste ändern."
+            "value": "Gib die Grösse ein. Du kannst sie jederzeit in der Zeitleiste ändern."
           }
         },
         "es": {
@@ -47377,6 +45685,100 @@
         }
       }
     },
+    "Version %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصدار %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संस्करण %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versie %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wersja %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüm %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@"
+          }
+        }
+      }
+    },
     "Vertical": {
       "localizations": {
         "ar": {
@@ -47937,100 +46339,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "體積"
-          }
-        }
-      }
-    },
-    "Waiting for approval. Pro unlocks by itself once it's approved.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بانتظار الموافقة. يُفتح Pro تلقائيًا بعد الموافقة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wartet auf Freigabe. Pro wird automatisch freigeschaltet, sobald sie erteilt ist."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esperando aprobación. Pro se desbloquea solo en cuanto se apruebe."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En attente d’approbation. Pro se débloque tout seul une fois l’achat approuvé."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मंज़ूरी का इंतज़ार है। मंज़ूरी मिलते ही Pro अपने आप अनलॉक हो जाएगा।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menunggu persetujuan. Pro terbuka sendiri setelah disetujui."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In attesa di approvazione. Pro si sblocca da solo appena viene approvato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "承認を待っています。承認されるとProは自動的にロック解除されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "승인을 기다리는 중입니다. 승인되면 Pro가 자동으로 잠금 해제됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wacht op goedkeuring. Pro wordt vanzelf ontgrendeld zodra het is goedgekeurd."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czekamy na zgodę. Pro odblokuje się samo, gdy zakup zostanie zatwierdzony."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aguardando aprovação. O Pro é liberado sozinho assim que for aprovado."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Onay bekleniyor. Onaylandığında Pro kendiliğinden açılır."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在等待批准。批准后 Pro 会自动解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在等待批准。批准後 Pro 會自動解鎖。"
           }
         }
       }
@@ -49347,100 +47655,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Y"
-          }
-        }
-      }
-    },
-    "You have Formwerk Pro. Thank you!": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لديك Formwerk Pro. شكرًا لك!"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du hast Formwerk Pro. Danke!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tienes Formwerk Pro. ¡Gracias!"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous avez Formwerk Pro. Merci !"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपके पास Formwerk Pro है। धन्यवाद!"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kamu punya Formwerk Pro. Terima kasih!"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hai Formwerk Pro. Grazie!"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Proをご利用いただけます。ありがとうございます！"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro를 사용 중입니다. 감사합니다!"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je hebt Formwerk Pro. Bedankt!"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masz Formwerk Pro. Dziękujemy!"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Você tem o Formwerk Pro. Obrigado!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formwerk Pro sende. Teşekkürler!"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你已拥有 Formwerk Pro。谢谢！"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你已擁有 Formwerk Pro。謝謝！"
           }
         }
       }

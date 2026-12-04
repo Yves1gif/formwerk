@@ -112,11 +112,11 @@ enum MeshExport {
 
     /// Merges vertices with the same position (OCCT keeps them separate per face) so the mesh is connected.
     static func welded(_ m: TriangleMesh) -> ([SIMD3<Float>], [SIMD3<Int32>]) {
-        var ids: [SIMD3<Int32>: Int32] = [:]
+        var ids: [SIMD3<Int64>: Int32] = [:]
         var verts: [SIMD3<Float>] = []
         var map = [Int32](repeating: 0, count: m.positions.count)
         for (i, p) in m.positions.enumerated() {
-            let k = SIMD3<Int32>(Int32((p.x * 10000).rounded()), Int32((p.y * 10000).rounded()), Int32((p.z * 10000).rounded()))
+            let k = Self.weldKey(p, scale: 10000)
             if let id = ids[k] { map[i] = id } else {
                 let id = Int32(verts.count)
                 ids[k] = id
@@ -213,5 +213,18 @@ enum CRC32 {
             for b in buf { c = table[Int((c ^ UInt32(b)) & 0xFF)] ^ (c >> 8) }
         }
         return c ^ 0xFFFFFFFF
+    }
+}
+
+extension MeshExport {
+    /// Position → integer grid key for welding. Int64 and a finite check, so huge or broken
+    /// coordinates (an imported file far from the origin, NaN) can't overflow and crash.
+    static func weldKey(_ p: SIMD3<Float>, scale: Double) -> SIMD3<Int64> {
+        func k(_ v: Float) -> Int64 {
+            let d = Double(v) * scale
+            guard d.isFinite else { return Int64.min }
+            return Int64(max(min(d.rounded(), 9e18), -9e18))
+        }
+        return SIMD3(k(p.x), k(p.y), k(p.z))
     }
 }

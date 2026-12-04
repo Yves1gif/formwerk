@@ -21,7 +21,7 @@ Formwerk：3D CAD 建模與列印
 ```
 
 ## Description
-<!-- 743/4000 characters -->
+<!-- 817/4000 characters -->
 ```
 在 iPad、Mac 和展開的 iPhone Duo 上，直接為你的 3D 印表機設計真正能用的零件。Formwerk 是一款精確的 CAD App：畫草圖、擠出、導圓角，再把零件傳到切片軟體。
 不需要帳號，沒有訂閱，沒有追蹤。你的設計只存在你的裝置上。
@@ -56,15 +56,19 @@ Formwerk：3D CAD 建模與列印
 • 真實尺寸的 AR 檢視
 • 自動擺放，找出最佳列印方向
 • 陣列、薄殼和分割工具
+• 匯入 STL 和 3MF 模型，像自己的零件一樣編輯
+• 沿路徑掃掠，在形狀之間斷面混成
+• 材質與算圖檢視，儲存精美圖片
+• 五個引導式教學
 
 開源，重視隱私
 Formwerk 是開放原始碼軟體（MPL-2.0）。不需要帳號，沒有廣告，不收集任何資料。一切都在你的裝置上執行。
 ```
 
 ## Keywords
-<!-- 95/100 bytes (51 characters, 15 terms) -->
+<!-- 98/100 bytes (51 characters, 15 terms) -->
 ```
-stl,3mf,step,切片,拓竹,bambu,製圖,繪圖,模型,三維,創客,草圖,工程,機械,打印
+stl,3mf,step,切片,耗材,filament,製圖,繪圖,模型,三維,創客,草圖,工程,機械,打印
 ```
 
 ## What's New in Version 1.1

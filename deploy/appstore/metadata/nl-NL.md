@@ -21,7 +21,7 @@ CAD voor 3D-printen op iPad, Mac en iPhone Duo. Eén keer betalen, alles inbegre
 ```
 
 ## Description
-<!-- 1830/4000 characters -->
+<!-- 2039/4000 characters -->
 ```
 Ontwerp echte onderdelen voor je 3D-printer, rechtstreeks op iPad, Mac en de opengevouwen iPhone Duo. Formwerk is een nauwkeurige CAD-app: schetsen, vormen omhoog trekken, randen afronden en het onderdeel naar je slicer sturen.
 Geen account, geen abonnement, geen tracking. Je ontwerpen blijven op je apparaat.
@@ -56,15 +56,19 @@ Eén keer betalen. Alles inbegrepen, voor altijd. Geen abonnement, geen in-app-a
 • AR-weergave op ware grootte
 • Automatisch oriënteren voor de beste printpositie
 • Gereedschappen Patroon, Uithollen en Splitsen
+• Importeer STL- en 3MF-modellen en bewerk ze als je eigen onderdelen
+• Sweep langs een pad en loft tussen vormen
+• Materialen en een renderweergave om mooie afbeeldingen te bewaren
+• Vijf begeleide tutorials
 
 OPEN EN PRIVÉ
 Formwerk is open source (MPL-2.0). Geen account, geen advertenties, er worden geen gegevens verzameld. Alles draait op je apparaat.
 ```
 
 ## Keywords
-<!-- 95/100 bytes (95 characters, 14 terms) -->
+<!-- 100/100 bytes (95 characters, 14 terms) -->
 ```
-stl,3mf,step,slicer,bambu,prusa,printer,onderdelen,modelleren,tekenen,schets,maker,design,model
+stl,3mf,step,slicer,filament,3dprint,printer,onderdelen,modelleren,tekenen,schets,maker,design,model
 ```
 
 ## What's New in Version 1.1

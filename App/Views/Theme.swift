@@ -91,7 +91,12 @@ enum Theme {
     static func registerFonts() {
         guard !fontsRegistered, let url = Bundle.main.url(forResource: "SpaceGrotesk", withExtension: "ttf") else { return }
         var error: Unmanaged<CFError>?
-        fontsRegistered = CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) || error != nil
+        if CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
+            fontsRegistered = true
+        } else if let e = error?.takeRetainedValue() {
+            // Already registered counts as done; any other error stays false (SwiftUI then uses the system font).
+            fontsRegistered = CFErrorGetCode(e) == CTFontManagerError.alreadyRegistered.rawValue
+        }
     }
 }
 

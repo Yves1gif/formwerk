@@ -260,3 +260,25 @@ User: "what's good / what doesn't work… Blender for iPad de facto" → agreed 
   - Review notes updated (paid app, no login, iPhone note, iCloud Drive, import/export). Age rating: the two new questions (dating, shared location) answered "No". Release type: manual on both platforms.
   - Build 202611261425 attached to iOS 1.1.
   - Open: App Store Connect shows a notice that distribution in mainland China needs a security assessment and an AIGC statement by 31 Jan 2027. The featuring nomination still says 24 Nov 2026.
+
+## 2026-12-04: fixes from an external review, first full test run
+The user pasted a review report (licences, App Store rules, bugs, pricing). Done:
+- **First test run since October: 74 unit tests, all green** (after two fixes below). The Mac self-test builds all 9 templates as valid solids, renders them and exports every format. The shaders (incl. the new render look) compile at start-up: the renderer came up and produced images.
+  - **Round corner left 2 degrees of freedom.** "Point on circle" has no grip along the line exactly at a tangent point, so the arc ends could slide. Fix: a construction radius from the centre to each end, perpendicular to its line (what CAD apps do).
+  - **Drawer handle test expected 42 mm height:** the geometry is right (41 = 35 rise + half of the 12 mm side, which stands upright on the top run); the test was wrong.
+- **Licences on iPad/iPhone (LGPL requirement):** the About screen was Mac-only. New `AboutView` on all platforms (View → About & Licenses on iOS, Settings → About on Mac) with the full bundled texts: MPL-2.0, OCCT LGPL-2.1 + Open CASCADE exception, Space Grotesk OFL-1.1 (`Resources/Licenses/`), links to the sources, and the relinking note.
+- **Bugs:**
+  - export file names with `/` or `:` failed; they are now cleaned (`fileSafeName`)
+  - vertex welding used `Int32` keys and could crash on huge or broken coordinates; now `Int64` with a finite check
+  - the thin-wall ray test could get NaN on axis-aligned rays; zero direction components are nudged
+  - the rating prompt came while the share sheet was still open; now it comes after the sheet or save panel closes, and only once
+  - font registration leaked the `CFError` and marked fonts as loaded on any error
+  - the sketch mesh cache never forgot deleted sketches
+- **Wording:** no more "free" for a paid app (copyright string, README, iPhone Duo texts); 41 dead catalog strings removed (leftovers of the Pro purchase and "Import STEP"). German now uses ss everywhere, Swiss spelling (12 old ß, e.g. "Bemaßung", "Schließen").
+- **Keywords:** "bambu", "prusa" and 拓竹 replaced by generic terms (filament, 3dprint, 耗材) in all 16 locales, because third-party trademarks in keywords risk rejection (guidelines 2.3.7 / 5.2.1).
+- The legacy tutorial shim is removed. `Info.plist` versions now come from `project.yml`. Screenshot PNGs no longer have an alpha channel. The old duplicate `Formwerk 2.xcodeproj` (an iCloud conflict copy, untracked) went to the Trash.
+- **Not done, user decisions:**
+  - the price (the review suggests CHF 14.90–19.90 with 9.90 as a launch price)
+  - China compliance (answer the declarations or exclude China)
+  - new screenshots (need a simulator)
+  - the nomination date

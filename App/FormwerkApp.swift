@@ -38,9 +38,9 @@ struct FormwerkApp: App {
         Settings {
             TabView {
                 InputSettingsView().tabItem { Label("Input", systemImage: "keyboard") }
-                SettingsView().tabItem { Label("About", systemImage: "info.circle") }
+                NavigationStack { AboutView() }.tabItem { Label("About", systemImage: "info.circle") }
             }
-            .frame(width: 480)
+            .frame(width: 520, height: 520)
         }
         #endif
     }

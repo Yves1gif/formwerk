@@ -109,10 +109,10 @@ enum PrintChecker {
     /// Every edge shared by exactly two triangles (after welding equal positions).
     static func isWatertight(_ m: TriangleMesh) -> Bool {
         guard m.triangleCount > 0 else { return false }
-        var ids: [SIMD3<Int32>: Int32] = [:]
+        var ids: [SIMD3<Int64>: Int32] = [:]
         var weld = [Int32](repeating: 0, count: m.positions.count)
         for (i, p) in m.positions.enumerated() {
-            let k = SIMD3<Int32>(Int32((p.x * 2000).rounded()), Int32((p.y * 2000).rounded()), Int32((p.z * 2000).rounded()))
+            let k = MeshExport.weldKey(p, scale: 2000)
             if let id = ids[k] { weld[i] = id } else { let id = Int32(ids.count); ids[k] = id; weld[i] = id }
         }
         var edges: [SIMD2<Int32>: Int] = [:]
@@ -223,7 +223,10 @@ final class BVH {
     func hit(origin o: SIMD3<Float>, direction d: SIMD3<Float>, maxDistance: Float, skip: Int) -> Float? {
         var best = maxDistance
         var found = false
-        let inv = SIMD3<Float>(1 / d.x, 1 / d.y, 1 / d.z)
+        // Axis-aligned rays (most walls of a CAD part) would give 1/0 = inf and then 0 * inf = NaN
+        // in the slab test, which can skip real hits. Nudge zero components to a tiny value instead.
+        func safe(_ v: Float) -> Float { abs(v) < 1e-12 ? (v < 0 ? -1e-12 : 1e-12) : v }
+        let inv = SIMD3<Float>(1 / safe(d.x), 1 / safe(d.y), 1 / safe(d.z))
         var stack: [Int32] = [0]
         while let ni = stack.popLast() {
             let n = nodes[Int(ni)]

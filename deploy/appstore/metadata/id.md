@@ -21,7 +21,7 @@ CAD untuk cetak 3D di iPad, Mac, dan iPhone Duo. Bayar sekali, semua fitur terma
 ```
 
 ## Description
-<!-- 1745/4000 characters -->
+<!-- 1938/4000 characters -->
 ```
 Desain part asli untuk printer 3D kamu, langsung di iPad, Mac, dan iPhone Duo yang terbuka. Formwerk adalah aplikasi CAD yang presisi: buat sketsa, tarik bentuknya ke atas, bulatkan tepinya, lalu kirim ke slicer.
 Tanpa akun, tanpa langganan, tanpa pelacakan. Desainmu tetap di perangkatmu.
@@ -56,15 +56,19 @@ Bayar sekali. Semua termasuk, selamanya. Tanpa langganan, tanpa pembelian dalam 
 • Tampilan AR ukuran asli
 • Orientasi otomatis untuk posisi cetak terbaik
 • Alat Pola, Kosongkan, dan Belah
+• Impor model STL dan 3MF lalu edit seperti part buatanmu
+• Sweep sepanjang jalur dan loft antarbentuk
+• Material dan tampilan render untuk menyimpan gambar yang bagus
+• Lima tutorial terpandu
 
 TERBUKA DAN PRIVAT
 Formwerk adalah open source (MPL-2.0). Tanpa akun, tanpa iklan, tanpa pengumpulan data. Semuanya berjalan di perangkatmu.
 ```
 
 ## Keywords
-<!-- 90/100 bytes (90 characters, 14 terms) -->
+<!-- 95/100 bytes (90 characters, 14 terms) -->
 ```
-stl,3mf,step,slicer,bambu,prusa,printing,modeling,sketsa,gambar,teknik,maker,model,cetakan
+stl,3mf,step,slicer,filament,3dprint,printing,modeling,sketsa,gambar,teknik,maker,model,cetakan
 ```
 
 ## What's New in Version 1.1

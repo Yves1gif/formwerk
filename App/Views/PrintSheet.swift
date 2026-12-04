@@ -96,7 +96,7 @@ struct PrintSheet: View {
             }
             .formwerkFeedback(.success, trigger: exportCount)
             #if os(iOS)
-            .sheet(item: $shareFile) { file in ShareSheet(url: file.url) }
+            .sheet(item: $shareFile, onDismiss: askForReviewIfDue) { file in ShareSheet(url: file.url) }
             #else
             .onChange(of: shareFile?.id) { _, _ in if let f = shareFile { save(f); shareFile = nil } }
             #endif
@@ -267,15 +267,20 @@ struct PrintSheet: View {
         .padding(.vertical, Theme.Space.s)
     }
 
+    /// Apple's rating prompt once, after the third export, and only when the share sheet or save panel
+    /// is closed again, so it never covers the slicer choice.
+    private func askForReviewIfDue() {
+        guard exportCount >= 3, !UserDefaults.standard.bool(forKey: "reviewAsked") else { return }
+        UserDefaults.standard.set(true, forKey: "reviewAsked")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { requestReview() }
+    }
+
     private func export() {
         exporting = true
         model.export(format, quality: quality, name: fileName) { file in
             exporting = false
             shareFile = file
-            if file != nil {
-                exportCount += 1
-                if exportCount == 3 { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { requestReview() } }
-            }
+            if file != nil { exportCount += 1 }
         }
     }
 
@@ -320,6 +325,7 @@ struct PrintSheet: View {
         if panel.runModal() == .OK, let dest = panel.url {
             try? FileManager.default.removeItem(at: dest)
             do { try FileManager.default.copyItem(at: file.url, to: dest) } catch { model.show(error.localizedDescription, kind: .error) }
+            askForReviewIfDue()
         }
     }
     #endif
@@ -451,17 +457,4 @@ struct WelcomeView: View {
 }
 
 #if os(macOS)
-struct SettingsView: View {
-    var body: some View {
-        Form {
-            Section("About") {
-                Text("Formwerk is free and open source (MPL-2.0).")
-                Text("Geometry by Open CASCADE Technology (LGPL-2.1).")
-                Link("Source code", destination: URL(string: "https://github.com/Yves1gif/formwerk")!)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 420, height: 220)
-    }
-}
 #endif

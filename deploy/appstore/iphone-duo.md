@@ -1,15 +1,15 @@
 # Formwerk on iPhone Duo: store page and featuring
 
 ## 1. Promotional text (170 characters max, can change any time without review)
-EN: Made for iPhone Duo: unfold it and design real parts for 3D printing with the full editor. Sketch, extrude, round edges, check and export. Free, no account.
-DE: Gemacht fürs iPhone Duo: aufklappen und echte Teile für den 3D-Druck konstruieren, mit dem ganzen Editor. Skizzieren, extrudieren, runden, prüfen, exportieren. Gratis.
+EN: Made for iPhone Duo: unfold it and design real parts for 3D printing with the full editor. Sketch, extrude, round edges, check and export. Pay once, no account.
+DE: Gemacht fürs iPhone Duo: aufklappen und echte Teile für den 3D-Druck konstruieren, mit dem ganzen Editor. Skizzieren, extrudieren, runden, prüfen, exportieren. Einmal zahlen, kein Konto.
 
 ## 2. New first paragraph for the description
 EN:
-Formwerk turns your iPhone Duo into a CAD workstation. Unfold it and you get the same full editor as on iPad: tools on the left, settings on the right, your design history at the bottom. Sketch on the ground, pull shapes up, round edges, and send the part straight to your slicer. Everything runs on the device, free and without an account.
+Formwerk turns your iPhone Duo into a CAD workstation. Unfold it and you get the same full editor as on iPad: tools on the left, settings on the right, your design history at the bottom. Sketch on the ground, pull shapes up, round edges, and send the part straight to your slicer. Everything runs on the device, without an account.
 
 DE:
-Formwerk macht dein iPhone Duo zur CAD-Werkstatt. Aufgeklappt bekommst du denselben Editor wie auf dem iPad: Werkzeuge links, Einstellungen rechts, der Bauverlauf unten. Skizziere auf dem Boden, zieh Formen hoch, runde Kanten und schick das Teil direkt an deinen Slicer. Alles läuft auf dem Gerät, gratis und ohne Konto.
+Formwerk macht dein iPhone Duo zur CAD-Werkstatt. Aufgeklappt bekommst du denselben Editor wie auf dem iPad: Werkzeuge links, Einstellungen rechts, der Bauverlauf unten. Skizziere auf dem Boden, zieh Formen hoch, runde Kanten und schick das Teil direkt an deinen Slicer. Alles läuft auf dem Gerät, ohne Konto.
 
 ## 3. Keywords (add)
 iphone duo, foldable, fold

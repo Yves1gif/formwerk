@@ -1,6 +1,6 @@
 # Formwerk
 
-**Free 3D design for 3D printing, on iPad and Mac.** Sketch, constrain, extrude, fillet, check and export for your slicer. No account, no cloud, no limits.
+**3D design for 3D printing, on iPad, iPhone Duo and Mac. Pay once, everything included.** Sketch, constrain, extrude, fillet, check and export for your slicer. No account, no cloud, no limits.
 
 - Pencil-first on iPad, mouse/trackpad on Mac
 - Sketches with constraints and dimensions, editable history (timeline)

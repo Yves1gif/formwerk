@@ -308,7 +308,8 @@ final class SweepLoftTests: XCTestCase {
         let holes = 2 * Double.pi * 1.65 * 1.65 * 10
         XCTAssertEqual(solid.properties.volume, bar - holes, accuracy: 5)
         XCTAssertEqual(solid.properties.bounds.size.x, 108, accuracy: 0.01)
-        XCTAssertEqual(solid.properties.bounds.max.z, 42, accuracy: 0.01)
+        // On the top run the profile's 12 mm side stands upright: 35 mm rise + 6 mm half-width.
+        XCTAssertEqual(solid.properties.bounds.max.z, 41, accuracy: 0.01)
     }
 
     /// The vase is not offered as a template yet. This test says whether it could be.
