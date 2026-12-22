@@ -16,6 +16,9 @@ struct FormwerkApp: App {
     }
 
     var body: some Scene {
+        #if os(macOS)
+        startWindow
+        #endif
         documents
 
         #if os(iOS)
@@ -26,14 +29,9 @@ struct FormwerkApp: App {
                 NewDocumentButton(t.title, for: FormwerkDocument.self) { FormwerkDocument(design: t.design()) }
             }
         } background: {
-            LinearGradient(colors: [Theme.launchTop, Theme.launchBottom], startPoint: .top, endPoint: .bottom)
-        } overlayAccessoryView: { geometry in
-            Image("LogoCube")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 96, height: 96)
-                .position(x: geometry.titleViewFrame.midX, y: geometry.titleViewFrame.minY - 52)
-                .accessibilityHidden(true)
+            LaunchBackdrop()
+        } backgroundAccessoryView: { geometry in
+            LaunchStage(title: geometry.titleViewFrame, screen: geometry.frame.size)
         }
         #endif
 
@@ -47,6 +45,21 @@ struct FormwerkApp: App {
         }
         #endif
     }
+
+    #if os(macOS)
+    /// Comes up when the app starts without a document (macOS 15; before that from the Window menu).
+    private var startWindow: some Scene {
+        let window = Window(Text(verbatim: "Formwerk"), id: StartWindow.id) { StartWindow() }
+            .windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
+            .defaultPosition(.center)
+        if #available(macOS 15, *) {
+            return window.restorationBehavior(.disabled).defaultLaunchBehavior(ScreenshotMode.current == nil || ScreenshotMode.current == .start ? .presented : .suppressed)
+        } else {
+            return window
+        }
+    }
+    #endif
 
     private var documents: some Scene {
         DocumentGroup(newDocument: { FormwerkDocument.new() }) { file in
@@ -74,6 +87,20 @@ enum TemplateKind: String, CaseIterable, Identifiable {
         case .coaster: "Hex coaster"
         case .comb: "Cable comb"
         case .handle: "Drawer handle"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .keychain: "tag"
+        case .box: "shippingbox"
+        case .bracket: "square.split.bottomrightquarter"
+        case .pot: "leaf"
+        case .stand: "iphone"
+        case .hook: "paperclip"
+        case .coaster: "hexagon"
+        case .comb: "cable.connector"
+        case .handle: "hand.draw"
         }
     }
 

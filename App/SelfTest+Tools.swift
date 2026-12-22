@@ -185,8 +185,60 @@ extension SelfTest {
             let back = data.flatMap { try? JSONDecoder().decode(Design.self, from: $0) }
             check("Save and reopen", back == doc.design)
 
+            // 10. Design assistant, without its language model.
+            await assistant { check($0, $1, $2) }
+
             print("WALK DONE \(ok) ok, \(bad) failed"); fflush(stdout)
             exit(bad == 0 ? 0 : 1)
+        }
+    }
+
+    /// Insert, change, a second part beside it, undo, hand edits.
+    private static func assistant(_ report: (String, Bool, String) -> Void) async {
+        func check(_ name: String, _ good: Bool, _ detail: String = "") { report(name, good, detail) }
+        let doc = FormwerkDocument.new()   // the editor only holds it weakly
+        defer { withExtendedLifetime(doc) {} }
+        let m = EditorModel(document: doc), undo = UndoManager()
+        undo.groupsByEvent = false
+        m.undoManager = undo
+        m.renderer?.setOffscreenSize(CGSize(width: 1000, height: 700))
+        await built(m)
+        @MainActor func plan(_ p: PartPlan, changing: Bool) async -> Bool {
+            undo.beginUndoGrouping()
+            defer { undo.endUndoGrouping() }
+            guard (try? await m.assistant.build(p, changing: changing)) != nil else { return false }
+            for _ in 0..<200 where m.revealEnd != nil { try? await Task.sleep(nanoseconds: 50_000_000) }
+            await built(m)
+            return true
+        }
+        func failed() -> [String] { m.output.statuses.values.compactMap { if case .error(let e) = $0 { return e } else { return nil } } }
+        var box = PartPlan(kind: .box)
+        box.width = 80; box.depth = 50; box.height = 30
+        let inserted = await plan(box, changing: false)
+        check("Assistant designs a box", inserted && m.output.bodies.count == 1 && failed().isEmpty && abs(m.output.bounds.size.x - 80) < 0.01, "\(failed())")
+        check("Assistant part can be changed", m.assistant.canChange && m.assistant.plan == box)
+        let first = m.design
+        box.height = 40; box.extra = true
+        let changed = await plan(box, changing: true)
+        check("Assistant changes the box", changed && m.output.bodies.count == 2 && failed().isEmpty && Set(first.features.map(\.id)).isSubset(of: m.design.features.map(\.id)),
+              "\(m.output.bodies.count) bodies \(failed())")
+        undo.undo(); await built(m)
+        check("One undo takes the change back", m.design == first && m.assistant.plan?.height == 30, "\(m.assistant.plan?.height ?? -1)")
+        undo.redo(); await built(m)
+        check("Redo brings it again", m.assistant.plan?.height == 40)
+        m.assistant.startsNew = true
+        check("New part starts afresh", !m.assistant.canChange)
+        var gear = PartPlan(kind: .gear)
+        gear.count = 24
+        let right = m.output.bounds.max.x, second = await plan(gear, changing: false)
+        let beside = abs(m.output.bounds.max.x - right - 10 - m.assistant.size.x) < 0.1
+        check("Second part stands beside the first", second && m.output.bodies.count == 3 && failed().isEmpty && beside, "\(m.output.bodies.count) bodies")
+        if let i = m.design.features.lastIndex(where: { $0.kind == .extrude }), case .extrude(var e) = m.design.features[i].operation {
+            var d = m.design
+            e.distance += 5
+            d.features[i].operation = .extrude(e)
+            undo.beginUndoGrouping(); m.commit(d, action: "Edit"); await built(m); undo.endUndoGrouping()
+            check("Hand edits are never overwritten", m.assistant.plan?.kind != .gear)
         }
     }
 

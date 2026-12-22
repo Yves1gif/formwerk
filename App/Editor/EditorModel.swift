@@ -45,6 +45,21 @@ final class EditorModel: ObservableObject {
     @Published var viewMode: ViewMode = .working { didSet { renderSettingsChanged() } }
     @Published var renderBackground: RenderBackground = .studioLight { didSet { renderSettingsChanged() } }
 
+    /// While the design assistant's part builds itself on screen: how many steps are shown so far (nil = all).
+    @Published var revealEnd: Int? { didSet { if revealEnd != oldValue { rebuild() } } }
+    /// Set to frame the design as soon as the running build is done.
+    private var fitsAfterBuild = false
+    private(set) lazy var assistant = AssistantSession(model: self)
+
+    /// How much of the 3D view the bars and panels cover on each side (set by the editor's layout).
+    var viewInsets = EdgeInsets() {
+        didSet {
+            // A panel that opens while the camera is on its way: aim again, so it doesn't cover the part.
+            if viewInsets != oldValue, let (box, at) = lastFrame, at.timeIntervalSinceNow > -2 { frame(box) }
+        }
+    }
+    private var lastFrame: (Box3, Date)?
+
     /// All geometry work happens on this worker's serial queue.
     let worker = BuildWorker()
     private var generation = 0
@@ -119,6 +134,7 @@ final class EditorModel: ObservableObject {
 
     /// Features after this index are rolled back (while editing a sketch).
     var buildEnd: Int? {
+        if let revealEnd { return revealEnd }
         if let s = sketch, !s.isNew, let i = design.index(of: s.featureID) { return i }
         return nil
     }
@@ -134,7 +150,8 @@ final class EditorModel: ObservableObject {
             self.output = result
             self.isBuilding = false
             self.refreshScene()
-            if fit { self.fitView(animated: false) }
+            if fit { self.fitView(animated: false) } else if self.fitsAfterBuild { self.fitView() }
+            self.fitsAfterBuild = false
             self.updateToolStatus()
             if self.recheckPrintAfterBuild { self.recheckPrintAfterBuild = false; self.runPrintCheck() }
         }
@@ -198,8 +215,10 @@ final class EditorModel: ObservableObject {
 
     /// Sketches nobody has extruded yet are shown, with their regions tappable.
     func visibleSketches() -> [UUID] {
+        // While a part builds itself, a sketch shows until its shape is made from it.
+        let steps = revealEnd.map { Array(design.features.prefix($0)) } ?? design.features
         var used = Set<UUID>()
-        for f in design.features {
+        for f in steps {
             switch f.operation {
             case .extrude(let e): used.insert(e.sketch)
             case .revolve(let r): used.insert(r.sketch)
@@ -217,7 +236,7 @@ final class EditorModel: ObservableObject {
             default: break
             }
         }
-        return design.features.compactMap { f in
+        return steps.compactMap { f in
             guard f.kind == .sketch, !f.suppressed, output.sketches[f.id] != nil else { return nil }
             return showAllSketches || !used.contains(f.id) ? f.id : nil
         }
@@ -262,10 +281,33 @@ final class EditorModel: ObservableObject {
     func fitView(animated: Bool = true) {
         guard let renderer else { return }
         var cam = renderer.camera
-        var box = output.bounds
-        if box.isEmpty { box = Box3(min: Vec3(-40, -40, 0), max: Vec3(40, 40, 20)) }
-        cam.fit(box, aspect: Double(renderer.viewSize.width / max(renderer.viewSize.height, 1)))
+        cam.fit(shownBounds, size: renderer.viewSize, free: freeArea)
         if animated { renderer.animate(to: cam) } else { renderer.camera = cam }
+    }
+
+    /// Frames the design once the next build is there.
+    func fitAfterBuild() { fitsAfterBuild = true }
+
+    /// Moves the camera so `box` fills the free part of the view.
+    func frame(_ box: Box3) {
+        guard let renderer, !box.isEmpty else { return }
+        if lastFrame?.0 != box { lastFrame = (box, Date()) }
+        var cam = renderer.camera
+        cam.fit(box, size: renderer.viewSize, free: freeArea)
+        renderer.animate(to: cam, duration: 0.7)
+    }
+
+    /// What "fit" frames: the bodies, or a piece of the ground in an empty design.
+    private var shownBounds: Box3 {
+        let box = output.bounds
+        return box.isEmpty ? Box3(min: Vec3(-40, -40, 0), max: Vec3(40, 40, 20)) : box
+    }
+
+    /// The part of the 3D view that no bar or panel covers. Falls back to the whole view when that is too small.
+    var freeArea: CGRect {
+        let size = renderer?.viewSize ?? .zero, i = viewInsets
+        let free = CGRect(x: i.leading, y: i.top, width: size.width - i.leading - i.trailing, height: size.height - i.top - i.bottom)
+        return free.width > size.width * 0.35 && free.height > size.height * 0.3 ? free : CGRect(origin: .zero, size: size)
     }
 
     enum StandardView: String, CaseIterable, Identifiable {
@@ -285,9 +327,7 @@ final class EditorModel: ObservableObject {
         case .right: cam.yaw = 0; cam.pitch = 0
         case .left: cam.yaw = .pi; cam.pitch = 0
         }
-        var box = output.bounds
-        if box.isEmpty { box = Box3(min: Vec3(-40, -40, 0), max: Vec3(40, 40, 20)) }
-        cam.fit(box, aspect: Double(renderer.viewSize.width / max(renderer.viewSize.height, 1)))
+        cam.fit(shownBounds, size: renderer.viewSize, free: freeArea)
         renderer.animate(to: cam)
     }
 

@@ -459,7 +459,7 @@ enum Templates {
 
     /// A closed outline of straight lines through `points`, in order.
     @discardableResult
-    private static func polygon(_ sk: inout Sketch, _ points: [Vec2]) -> (points: [Int], lines: [Int]) {
+    static func polygon(_ sk: inout Sketch, _ points: [Vec2]) -> (points: [Int], lines: [Int]) {
         let ids = points.map { sk.addPoint($0) }
         let lines = ids.indices.map { sk.addLine(ids[$0], ids[($0 + 1) % ids.count]) }
         return (ids, lines)
@@ -475,13 +475,13 @@ enum Templates {
     }
 
     /// A straight edge between two flat faces.
-    private static func edge(_ body: String, _ a: Vec3, _ b: Vec3, _ n1: Vec3, _ n2: Vec3) -> EdgeRef {
+    static func edge(_ body: String, _ a: Vec3, _ b: Vec3, _ n1: Vec3, _ n2: Vec3) -> EdgeRef {
         EdgeRef(body: body, kind: 0, midpoint: (a + b) / 2, start: a, end: b, length: (b - a).length,
                 faceKinds: [0, 0], faceNormals: [n1, n2])
     }
 
     /// A straight edge across the width of a side profile drawn on the front plane and extruded both ways.
-    private static func edgeY(_ body: String, x: Double, z: Double, halfWidth w: Double, _ n1: Vec3, _ n2: Vec3) -> EdgeRef {
+    static func edgeY(_ body: String, x: Double, z: Double, halfWidth w: Double, _ n1: Vec3, _ n2: Vec3) -> EdgeRef {
         edge(body, Vec3(x, -w, z), Vec3(x, w, z), n1, n2)
     }
 }

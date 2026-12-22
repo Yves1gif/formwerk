@@ -11,7 +11,8 @@ struct TimelineView: View {
     @Namespace private var highlight
 
     var body: some View {
-        let features = model.design.features
+        // While a part builds itself, its steps appear here one after the other.
+        let features = model.revealEnd.map { Array(model.design.features.prefix($0)) } ?? model.design.features
         if !features.isEmpty {
             strip(features)
                 .frame(maxWidth: 900)
@@ -49,6 +50,8 @@ struct TimelineView: View {
                     .padding(.horizontal, 6)
                 }
             }
+            .edgeFade()
+            .onAppear { if let last = features.last { proxy.scrollTo(last.id, anchor: .trailing) } }
             .onChange(of: features.count) { _, _ in
                 if let last = features.last { withAnimation(Theme.Motion.smooth) { proxy.scrollTo(last.id, anchor: .trailing) } }
             }

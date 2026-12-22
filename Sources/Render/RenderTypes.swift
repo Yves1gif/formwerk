@@ -21,6 +21,14 @@ struct GPUUniforms {
     var bgTop: SIMD4<Float> = .zero
     /// Backdrop gradient, bottom: rgb, w = strength of the soft bright spot behind the model.
     var bgBottom: SIMD4<Float> = .zero
+    /// World → key light's shadow map (xy 0…1, z = depth from the light).
+    var keyProj = matrix_identity_float4x4
+    /// World → floor map: the bodies seen from below (xy 0…1, z = height above the ground, 0…1).
+    var floorProj = matrix_identity_float4x4
+    /// xyz: direction towards the key light, w: how much of its light a shadow takes (0 = no shadow map).
+    var keyLight = SIMD4<Float>(0, 0, 1, 0)
+    /// x: world size of the key map (mm), y: its texel (0…1), z: height the floor map covers (mm), w: unused.
+    var shadowInfo = SIMD4<Float>(1, 1, 1, 0)
 }
 
 struct GPUMeshVertex {
@@ -67,11 +75,11 @@ struct GPUGridUniforms {
     var normal: SIMD4<Float>
 }
 
-/// A soft contact shadow under one body: a blurred rounded rectangle on the ground plane.
-struct GPUShadow {
-    /// minX, minY, maxX, maxY of the body's footprint.
+/// The patch of ground that receives shadows.
+struct GPUFloor {
+    /// minX, minY, maxX, maxY of the patch.
     var rect: SIMD4<Float>
-    /// x = ground height, y = blur width, z = corner radius, w = darkness (0…1).
+    /// x = ground height, y = reach of the contact shadow (mm), z = its darkness, w = darkness of the cast shadow.
     var params: SIMD4<Float>
 }
 
@@ -118,12 +126,12 @@ struct RenderScene {
     var clipPlane: SIMD4<Float>? = nil
     var showGrid = true
     var gridPlane: Plane = .xy
-    /// Soft contact shadows under opaque bodies on the ground (z = 0, or lower if a body reaches below).
+    /// Soft shadows of the opaque bodies, on each other and on the ground (z = 0, or lower if a body reaches below).
     var showShadows = true
     /// False while sketching, using a tool or checking for print: the view then keeps the working look
     /// (edges, grid, highlights) even if the render look is switched on.
     var allowsRenderLook = true
-    var edgeColor = SIMD4<Float>(0.13, 0.14, 0.17, 1)
+    var edgeColor = SIMD4<Float>(0.19, 0.21, 0.275, 1)
     /// Werk Blue for "you could pick this", Signal Orange for "picked" (design system).
     var hoverColor = SIMD4<Float>(0.12, 0.37, 0.84, 1)
     var selectColor = SIMD4<Float>(1.0, 0.54, 0.165, 1)
@@ -151,7 +159,7 @@ enum PickCode {
 enum Palette {
     /// Body colours: calm, distinct, readable in light and dark mode.
     static let bodies: [SIMD4<Float>] = [
-        SIMD4(0.72, 0.75, 0.80, 1),  // aluminium
+        SIMD4(0.80, 0.825, 0.87, 1),  // aluminium
         SIMD4(0.36, 0.62, 0.90, 1),  // blue
         SIMD4(0.95, 0.60, 0.25, 1),  // orange
         SIMD4(0.40, 0.76, 0.52, 1),  // green

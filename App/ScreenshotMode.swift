@@ -1,9 +1,10 @@
+import MetalKit
 import SwiftUI
 
 /// App Store screenshots without touching the screen: launch with `-formwerkShot <scene>`
 /// and the app opens a template straight into the editor and sets the scene up itself.
 enum ScreenshotMode: String {
-    case model, sketch, fillet, print, keychain, tutorial, unfold
+    case model, sketch, fillet, print, keychain, tutorial, unfold, start, empty, assistant, render, welcome
 
     static var current: ScreenshotMode? {
         UserDefaults.standard.string(forKey: "formwerkShot").flatMap(ScreenshotMode.init)
@@ -29,18 +30,24 @@ enum ScreenshotMode: String {
     #if os(macOS)
     /// Opens a new window on the template (screenshot mode only) and closes the Open panel.
     @MainActor static func openOnMac() {
+        if UserDefaults.standard.bool(forKey: "formwerkDark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             for w in NSApp.windows where w is NSOpenPanel { w.close() }
-            NSDocumentController.shared.newDocument(nil)
+            if current != .start { NSDocumentController.shared.newDocument(nil) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 for w in NSApp.windows where w is NSOpenPanel { w.close() }
                 if let w = NSApp.windows.first(where: { $0.isVisible && !($0 is NSPanel) }) {
-                    w.setFrame(NSRect(x: 0, y: 0, width: 1440, height: 900), display: true)
+                    if current != .start { w.setFrame(NSRect(x: 0, y: 0, width: 1440, height: 900), display: true) }
                     w.center()
                     // With -formwerkShotOut <path> the app saves a picture of its own window and quits.
                     if let out = UserDefaults.standard.string(forKey: "formwerkShotOut") {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                            if let img = CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(w.windowNumber), [.boundsIgnoreFraming, .bestResolution]) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + max(UserDefaults.standard.double(forKey: "formwerkShotWait"), 6)) {
+                            // A window behind others gets no frames from the system: draw the 3D view once by hand.
+                            func views(_ v: NSView) -> [MTKView] { ((v as? MTKView).map { [$0] } ?? []) + v.subviews.flatMap(views) }
+                            Swift.print("SHOT visible:", w.occlusionState.contains(.visible))
+                            for v in w.contentView.map(views) ?? [] { v.draw() }
+                            Thread.sleep(forTimeInterval: 0.3)
+                            if let img = CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID((w.attachedSheet ?? w).windowNumber), [.boundsIgnoreFraming, .bestResolution]) {
                                 let rep = NSBitmapImageRep(cgImage: img)
                                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
                             }
@@ -57,7 +64,8 @@ enum ScreenshotMode: String {
         switch self {
         case .keychain: Templates.keychain(text: "LEA")
         case .print: Templates.plantPot()
-        case .tutorial, .unfold: Design()
+        case .tutorial, .unfold, .start, .empty, .welcome: Design()
+        case .assistant: Design()
         default: Templates.wallBracket()
         }
     }
@@ -68,10 +76,10 @@ enum ScreenshotMode: String {
         var cam = Camera()
         cam.yaw = -.pi / 3.2
         cam.pitch = 0.5
-        cam.fit(model.output.bounds, aspect: Double(r.viewSize.width / max(r.viewSize.height, 1)))
+        if !model.output.bounds.isEmpty { cam.fit(model.output.bounds, size: r.viewSize, free: model.freeArea) } else { cam = r.camera }
         // Only a phone in portrait is this narrow; an iPad in portrait frames like landscape.
         let narrow = r.viewSize.width < r.viewSize.height * 0.6
-        cam.distance *= narrow ? (self == .keychain ? 0.6 : 0.7) : (self == .keychain ? 1.0 : 1.35)
+        if !narrow { cam.distance *= 1.12 }
         // The print sheet covers the middle on iPad and Mac: come closer so the pot shows on both sides of it.
         if self == .print && !narrow { cam.distance *= 0.55 }
         r.camera = cam
@@ -107,7 +115,13 @@ enum ScreenshotMode: String {
         case .print:
             model.runPrintCheck()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPrint.wrappedValue = true }
-        case .keychain, .tutorial, .unfold:
+        case .assistant:
+            let words = UserDefaults.standard.string(forKey: "formwerkAsk") ?? "Box 80 x 50 x 30 mm with a lid"
+            model.assistant.text = words
+            model.assistant.submit()
+        case .render:
+            model.viewMode = .render
+        case .keychain, .tutorial, .unfold, .start, .empty, .welcome:
             break
         }
     }

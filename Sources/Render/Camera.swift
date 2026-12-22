@@ -128,6 +128,27 @@ struct Camera: Equatable {
         distance = fitHeight / min(max(aspect, 0.2), 1) * 1.25
     }
 
+    /// Frames a bounding box in the part of the view that no panel covers.
+    /// `free`: that part (points, origin top-left); the box fills it up to `fill`, seen from the current direction.
+    mutating func fit(_ box: Box3, size: CGSize, free: CGRect, fill: Double = 0.84) {
+        guard !box.isEmpty, size.width > 1, size.height > 1, free.width > 1, free.height > 1 else { return }
+        target = box.center
+        let smallest = 10 / (2 * tan(fovY / 2))   // tiny parts keep some air around them
+        distance = max(box.diagonal, 10) / (2 * tan(fovY / 2)) * 3
+        let corners = (0..<8).map { k in
+            Vec3(k & 1 == 0 ? box.min.x : box.max.x, k & 2 == 0 ? box.min.y : box.max.y, k & 4 == 0 ? box.min.z : box.max.z)
+        }
+        // Perspective makes near corners bigger, so approach the right distance in a few steps.
+        for _ in 0..<8 {
+            let p = corners.compactMap { project($0, size: size) }
+            guard p.count == 8 else { return fit(box, aspect: Double(size.width / size.height)) }
+            let x0 = p.map(\.x).min()!, x1 = p.map(\.x).max()!, y0 = p.map(\.y).min()!, y1 = p.map(\.y).max()!
+            pan(dx: Double(free.midX - (x0 + x1) / 2), dy: Double(free.midY - (y0 + y1) / 2), size: size)
+            let scale = max(Double((x1 - x0) / free.width), Double((y1 - y0) / free.height)) / fill
+            distance = min(max(distance * scale, smallest), 20000)
+        }
+    }
+
     /// Looks straight at a plane (for sketching).
     mutating func face(_ plane: Plane) {
         let n = plane.normal.normalized

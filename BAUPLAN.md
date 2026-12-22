@@ -481,8 +481,17 @@ Every phase ends with something you can try on the iPad. Each phase gets an entr
 ## 12a. Money (decided 2026-10-28)
 Paid app, CHF 9.90 once. No in-app purchases, no subscription, no ads, no limits. Details and reasons: BUSINESS-PLAN.md and PROJECT-LOG 2026-10-28.
 
+## 12c. Design assistant with Apple Intelligence (decided 2026-12-22, user's request)
+- **What:** the person describes a part in a sentence ("wall hook for a 20 mm pole"), Formwerk designs it. A second sentence changes it ("10 mm higher", "with a lid").
+- **Result:** ordinary timeline steps in one undo step, never a dead mesh. Every step can be opened and edited by hand.
+- **Where it runs:** Apple's on-device model (FoundationModels, iPadOS/macOS 26 or later). No server, no key, no cost, nothing leaves the device; the privacy label stays "no data collected".
+- **Division of work:** the model only picks a kind of part and names sizes. Code reads the numbers in the request, calculates changes, repairs impossible sizes and builds the steps. Everything is built once out of sight before it appears.
+- **Kinds:** box, plate, round part, pot, name tag, bracket, hook, stand, holder, cable holder, gear, wedge, table/chair, turned shape, letters, free shape (stacked boxes and cylinders).
+- **Devices without Apple Intelligence** (the user's iPad Pro 2020 is one): the button and the field are not there, everything else is the same.
+- **Not promised:** organic shapes, figures, threads, fits, strength. The app says "check the sizes before you print".
+
 ## 12b. Next version backlog
-- **AI assistant, bring your own account:**
+- **AI assistant, bring your own account** (for devices without Apple Intelligence and for harder parts; 12c is the on-device version)**:**
   - The user signs in with the AI service they choose (Claude, ChatGPT, Gemini, …) using their own key or account.
   - They describe a part ("wall hook for a 20 mm rail, 3 mm screw holes") and the AI builds it as normal, editable timeline steps (sketch, extrude, fillet…), never as a dead mesh.
   - **Why it fits the "no paid APIs" rule:** the user pays their own provider; Formwerk has no server and no cost. The key stays in the Keychain.

@@ -156,6 +156,15 @@ struct TriangleMesh: Sendable {
     /// 1-based face index per vertex.
     var vertexFaces: [Int32] = []
     var edgePolylines: [(edge: Int32, points: [SIMD3<Float>])] = []
+    /// Edges that are no real corner (missing = a real one). Only the look differs; they can all be picked.
+    var edgeLook: [Int32: EdgeLook] = [:]
+
+    enum EdgeLook: UInt8, Sendable {
+        /// The surface runs on smoothly (where a fillet starts): a faint line.
+        case smooth
+        /// Between two narrow flat strips of a curve (letters): no line at all.
+        case facet
+    }
 
     init() {}
 

@@ -1,4 +1,5 @@
 import Foundation
+import simd
 
 /// A body after a rebuild, with everything the UI needs precomputed off the main thread.
 struct BuiltBody: Identifiable {
@@ -176,14 +177,67 @@ final class BuildWorker: @unchecked Sendable {
     private func describe(_ b: ModelBuilder.Body) -> BuiltBody {
         let props = b.shape.properties
         let size = max(props.bounds.diagonal, 1)
-        let mesh = b.shape.mesh(linear: min(max(size * 0.0006, 0.005), 0.2), angular: 0.3)
         let faces = b.shape.faces
+        // Round edges must look round, also close up. Very detailed (mostly imported) bodies stay a little coarser.
+        let angular = faces.count < 200 ? 0.12 : faces.count < 800 ? 0.2 : 0.3
+        var mesh = b.shape.mesh(linear: min(max(size * 0.0004, 0.004), 0.12), angular: angular)
         let edges = b.shape.edges
         var edgeFaces: [Int: [Int]] = [:]
         for e in edges { edgeFaces[e.index] = b.shape.facesOfEdge(e.index) }
+        mesh.edgeLook = Self.edgeLook(mesh, faces: faces, edges: edges, edgeFaces: edgeFaces, size: size)
         meshSerial += 1
         return BuiltBody(id: b.id, shape: b.shape, mesh: mesh, meshKey: "\(b.id)#\(meshSerial)", props: props,
                          faces: faces, edges: edges, edgeFaces: edgeFaces, isValid: b.shape.isValidSolid)
+    }
+
+    /// Tells real corners from places where the surface just runs on, by comparing the surface normals
+    /// of the two faces at an end of each edge (only the ends are sure to be corners of both meshes).
+    static func edgeLook(_ mesh: TriangleMesh, faces: [FaceInfo], edges: [EdgeInfo], edgeFaces: [Int: [Int]], size: Double) -> [Int32: TriangleMesh.EdgeLook] {
+        /// A point rounded to a hundredth of a millimetre.
+        struct Spot: Hashable {
+            let x, y, z: Int32
+            init(_ p: SIMD3<Float>) {
+                let q = simd_clamp(p * 100, SIMD3(repeating: -2e9), SIMD3(repeating: 2e9)).rounded(.toNearestOrAwayFromZero)
+                x = Int32(q.x); y = Int32(q.y); z = Int32(q.z)
+            }
+        }
+        var wanted: [Int32: [Spot]] = [:]
+        for (edge, points) in mesh.edgePolylines where points.count > 1 && wanted[edge] == nil {
+            wanted[edge] = [Spot(points[0]), Spot(points[points.count - 1])]
+        }
+        let spots = Set(wanted.values.joined())
+        var normals: [Spot: [(face: Int32, normal: SIMD3<Float>)]] = [:]
+        for i in mesh.positions.indices {
+            let s = Spot(mesh.positions[i])
+            if spots.contains(s) { normals[s, default: []].append((mesh.vertexFaces[i], mesh.normals[i])) }
+        }
+        func info(_ i: Int) -> FaceInfo? { i >= 1 && i <= faces.count ? faces[i - 1] : nil }
+        var out: [Int32: TriangleMesh.EdgeLook] = [:]
+        for e in edges {
+            guard let ends = wanted[Int32(e.index)] else { continue }
+            let pair = edgeFaces[e.index] ?? []
+            if pair.count == 1 {
+                // The seam of a full cylinder: the same face on both sides.
+                if let f = info(pair[0]), !f.isPlanar { out[Int32(e.index)] = .smooth }
+                continue
+            }
+            guard pair.count == 2, let a = info(pair[0]), let b = info(pair[1]) else { continue }
+            var cosine: Float?
+            for spot in ends {
+                guard let around = normals[spot], let na = around.first(where: { $0.face == Int32(pair[0]) })?.normal,
+                      let nb = around.first(where: { $0.face == Int32(pair[1]) })?.normal else { continue }
+                // The sharper end decides: a crease that fades out is still a crease.
+                cosine = min(cosine ?? 1, simd_dot(simd_normalize(na), simd_normalize(nb)))
+            }
+            guard let cosine else { continue }
+            if a.isPlanar && b.isPlanar {
+                let strip = max(a.area, b.area) / max(e.length, 1e-6)
+                if cosine > 0.966 && strip < size * 0.03 { out[Int32(e.index)] = .facet }        // 15°
+            } else if cosine > 0.985 {                                                            // 10°
+                out[Int32(e.index)] = .smooth
+            }
+        }
+        return out
     }
 
     /// Triangles of a sketch region for drawing (lets the kernel triangulate holes and arcs).

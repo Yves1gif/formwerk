@@ -26,7 +26,8 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
     private var gridPipeline: MTLRenderPipelineState!
     private var pointPipeline: MTLRenderPipelineState!
     private var flatPipeline: MTLRenderPipelineState!
-    private var shadowPipeline: MTLRenderPipelineState!
+    private var floorPipeline: MTLRenderPipelineState!
+    private var depthPipeline: MTLRenderPipelineState!
     private var backdropPipeline: MTLRenderPipelineState!
     private var meshPickPipeline: MTLRenderPipelineState!
     private var linePickPipeline: MTLRenderPipelineState!
@@ -37,6 +38,12 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
     static let sampleCount = 4
     static let colorFormat = MTLPixelFormat.bgra8Unorm
     static let depthFormat = MTLPixelFormat.depth32Float
+    /// 16 bits: the depth format every Apple GPU can filter.
+    static let shadowFormat = MTLPixelFormat.depth16Unorm
+    static let keyMapSize = 2048
+    static let floorMapSize = 1024
+    /// Above this many triangles the extra shadow pass per frame would cost more than it gives.
+    static let maxShadowTriangles = 1_500_000
 
     /// Edge widths in points. 1.1 pt lands on whole pixels at 1×, 2× and 3× (the shader rounds).
     static let edgeWidth: Float = 1.1
@@ -65,6 +72,8 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
     var onCameraChange: ((Camera) -> Void)?
     var clearColor = MTLClearColor(red: 0.93, green: 0.94, blue: 0.95, alpha: 1) { didSet { requestRedraw() } }
     var gridColor = SIMD4<Float>(0.3, 0.32, 0.36, 1) { didSet { if gridColor != oldValue { requestRedraw() } } }
+    /// The working look's backdrop: a quiet gradient around `clearColor` (nil = flat).
+    var workingBackdrop: (top: SIMD3<Float>, bottom: SIMD3<Float>, glow: Float)? { didSet { requestRedraw() } }
 
     /// Working look (edges, grid) or render look (materials, studio reflections, backdrop, no edges).
     var viewMode: ViewMode = .working { didSet { if viewMode != oldValue { requestRedraw() } } }
@@ -208,7 +217,12 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         gridPipeline = try pipeline("line_vertex", "grid_fragment", blend: true)
         pointPipeline = try pipeline("point_vertex", "point_fragment", blend: true)
         flatPipeline = try pipeline("flat_vertex", "flat_fragment", blend: true)
-        shadowPipeline = try pipeline("shadow_vertex", "shadow_fragment", blend: true)
+        floorPipeline = try pipeline("floor_vertex", "floor_fragment", blend: true)
+        let dd = MTLRenderPipelineDescriptor()
+        dd.vertexFunction = lib.makeFunction(name: "depth_vertex")
+        dd.fragmentFunction = lib.makeFunction(name: "depth_fragment")
+        dd.depthAttachmentPixelFormat = Renderer.shadowFormat
+        depthPipeline = try device.makeRenderPipelineState(descriptor: dd)
         backdropPipeline = try pipeline("backdrop_vertex", "backdrop_fragment", blend: false)
         meshPickPipeline = try pipeline("mesh_vertex", "mesh_pick", blend: false, pick: true)
         linePickPipeline = try pipeline("line_vertex", "line_pick", blend: false, pick: true)
@@ -436,6 +450,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
               let cmd = queue.makeCommandBuffer() else { return false }
         // Depth is never read back (and may live in tile memory only).
         pass.depthAttachment.storeAction = .dontCare
+        prepareShadows(cmd)
         guard let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return false }
         encodeScene(enc, pick: false)
         enc.endEncoding()
@@ -472,10 +487,26 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
     /// `export`: a saved picture (a transparent backdrop is really transparent, not a checkerboard).
     private func uniforms(pick: Bool = false, export: Bool = false) -> GPUUniforms {
         var u = baseUniforms()
-        guard usesRenderLook, !pick else { return u }
+        guard !pick else { return u }
         let g = ground()
         // Bodies get a little darker towards the ground over the lower part of their height.
-        u.look = SIMD4(1, background.ambient, g.z, max(g.height * 0.45, 2))
+        u.look = SIMD4(0, 1, g.z, max(g.height * 0.45, 2))
+        u.keyLight = SIMD4(keyLightDirection, 0)
+        if let s = shadows {
+            u.keyProj = s.keyProj
+            u.floorProj = s.floorProj
+            u.keyLight.w = usesRenderLook ? 0.85 : 0.62
+            u.shadowInfo = SIMD4(s.keySize, 1 / Float(Renderer.keyMapSize), s.floorHeight, 0)
+        }
+        guard usesRenderLook else {
+            if let b = workingBackdrop {
+                u.bgTop = SIMD4(b.top, 0)
+                u.bgBottom = SIMD4(b.bottom, b.glow)
+            }
+            return u
+        }
+        u.look.x = 1
+        u.look.y = background.ambient
         let c = background.gradient
         u.bgTop = SIMD4(c.top, background == .transparent && !export ? 1 : 0)
         u.bgBottom = SIMD4(c.bottom, background.glow)
@@ -494,6 +525,112 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
                            viewport: SIMD2(Float(viewSize.width * pixelScale), Float(viewSize.height * pixelScale)),
                            clipOn: clip == nil ? 0 : 1,
                            pixelScale: Float(pixelScale))
+    }
+
+    // MARK: - Shadows
+
+    /// Two small depth pictures of the opaque bodies: one from the key light (shadows they throw on each other and
+    /// on the ground) and one from below (contact shadow in the exact shape of the footprint). They are drawn again
+    /// only when something they show has changed.
+    private struct Shadows {
+        struct Key: Equatable {
+            var meshes: [String]
+            var clip: SIMD4<Float>?
+            var light: SIMD3<Float>
+        }
+        var key: Key
+        var keyProj: simd_float4x4
+        var keySize: Float
+        var floorProj: simd_float4x4
+        var floorHeight: Float
+        var floor: GPUFloor
+    }
+    private var shadows: Shadows?
+    private var keyMap: MTLTexture?
+    private var floorMap: MTLTexture?
+
+    /// Towards the key light: upper left, turning with the camera around the vertical axis (a turntable, so shadows
+    /// stand still on screen while you orbit). Seen from below it moves to the viewer's side, or everything would be dark.
+    private var keyLightDirection: SIMD3<Float> {
+        let r = camera.right, away = Vec3(0, 0, 1).cross(r)
+        let above = (r * -0.55 + away * -0.42 + Vec3(0, 0, 0.95)).normalized
+        let below = (camera.forward * -0.75 + camera.up * 0.55 + r * -0.40).normalized
+        let t = min(max((0.05 - camera.pitch) / 0.35, 0), 1)
+        return (above * (1 - t) + below * t).normalized.float3
+    }
+
+    private func makeShadowMap(_ size: Int) -> MTLTexture? {
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Renderer.shadowFormat, width: size, height: size, mipmapped: false)
+        d.usage = [.renderTarget, .shaderRead]
+        d.storageMode = .private
+        return device.makeTexture(descriptor: d)
+    }
+
+    private func prepareShadows(_ cmd: MTLCommandBuffer) {
+        if keyMap == nil { keyMap = makeShadowMap(Renderer.keyMapSize) }
+        if floorMap == nil { floorMap = makeShadowMap(Renderer.floorMapSize) }
+        guard scene.showShadows, let keyMap, let floorMap else { shadows = nil; return }
+        var bodies: [(key: String, buffers: BodyBuffers)] = []
+        var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity), triangles = 0
+        for body in scene.bodies where body.alpha >= 1 {
+            guard let b = buffers(for: body), b.boundsMin.x <= b.boundsMax.x else { continue }
+            bodies.append((body.meshKey, b))
+            lo = simd_min(lo, b.boundsMin)
+            hi = simd_max(hi, b.boundsMax)
+            triangles += b.indexCount / 3
+        }
+        guard !bodies.isEmpty, triangles <= Renderer.maxShadowTriangles else { shadows = nil; return }
+        let light = keyLightDirection
+        let key = Shadows.Key(meshes: bodies.map(\.key), clip: scene.clipPlane, light: light)
+        if let old = shadows, old.key == key { return }
+
+        // From the light: a square around the bodies' bounding sphere.
+        let centre = (lo + hi) / 2, size = max(simd_length(hi - lo), 1) * 1.04
+        let side = simd_normalize(simd_cross(abs(light.z) > 0.99 ? SIMD3<Float>(0, 1, 0) : SIMD3<Float>(0, 0, 1), light))
+        let up = simd_cross(light, side)
+        func row(_ v: SIMD3<Float>, _ scale: Float, _ offset: Float) -> SIMD4<Float> {
+            SIMD4(v * scale, offset - simd_dot(v, centre) * scale)
+        }
+        let keyProj = simd_float4x4(rows: [row(side, 1 / size, 0.5), row(-up, 1 / size, 0.5), row(-light, 1 / size, 0.5), SIMD4(0, 0, 0, 1)])
+
+        // From below: the footprint and a margin around it.
+        let ground = min(0, lo.z), height = max(hi.z - ground, 0.5)
+        let wide = max(max(hi.x - lo.x, hi.y - lo.y), 0.5)
+        let margin = max(wide * 0.45, height * 0.9)
+        let rect = SIMD4<Float>(lo.x - margin, lo.y - margin, hi.x + margin, hi.y + margin)
+        let sx = 1 / (rect.z - rect.x), sy = 1 / (rect.w - rect.y)
+        let floorProj = simd_float4x4(rows: [SIMD4(sx, 0, 0, -rect.x * sx), SIMD4(0, sy, 0, -rect.y * sy),
+                                             SIMD4(0, 0, 1 / height, -ground / height), SIMD4(0, 0, 0, 1)])
+        let reach = min(max(wide * 0.16, height * 0.22), margin)
+        let floor = GPUFloor(rect: rect, params: SIMD4(ground - wide * 0.0005, reach, 0, 0))
+
+        func draw(into map: MTLTexture, _ proj: simd_float4x4, bias: Bool) {
+            let pass = MTLRenderPassDescriptor()
+            pass.depthAttachment.texture = map
+            pass.depthAttachment.loadAction = .clear
+            pass.depthAttachment.clearDepth = 1
+            pass.depthAttachment.storeAction = .store
+            guard let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return }
+            enc.setRenderPipelineState(depthPipeline)
+            enc.setDepthStencilState(depthOn)
+            enc.setCullMode(.none)
+            if bias { enc.setDepthBias(1, slopeScale: 1.5, clamp: 0.004) }
+            var p = proj, u = baseUniforms()
+            enc.setVertexBytes(&p, length: MemoryLayout<simd_float4x4>.stride, index: 2)
+            enc.setFragmentBytes(&u, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+            for (_, b) in bodies {
+                enc.setVertexBuffer(b.vertices, offset: 0, index: 0)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: b.indexCount, indexType: .uint32,
+                                          indexBuffer: b.indices, indexBufferOffset: 0)
+            }
+            enc.endEncoding()
+        }
+        draw(into: keyMap, keyProj, bias: true)
+        // The view from below doesn't care where the light is.
+        if shadows == nil || shadows?.key.meshes != key.meshes || shadows?.key.clip != key.clip {
+            draw(into: floorMap, floorProj, bias: false)
+        }
+        shadows = Shadows(key: key, keyProj: keyProj, keySize: size, floorProj: floorProj, floorHeight: height, floor: floor)
     }
 
     // MARK: - GPU data
@@ -536,7 +673,10 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         for (edge, pts) in body.mesh.edgePolylines {
             guard pts.count > 1 else { continue }
             let state = body.edgeStates[edge] ?? 0
-            let color: SIMD4<Float> = state == 2 ? scene.selectColor : state == 1 ? scene.hoverColor : scene.edgeColor
+            let look = body.mesh.edgeLook[edge]
+            if state == 0 && !pick && look == .facet { continue }
+            var color: SIMD4<Float> = state == 2 ? scene.selectColor : state == 1 ? scene.hoverColor : scene.edgeColor
+            if state == 0 && look == .smooth { color.w *= 0.3 }
             let width: Float = pick ? 12 : (state == 0 ? Renderer.edgeWidth : Renderer.highlightedEdgeWidth)
             let code = body.pickable ? PickCode.edge(body: index, edge: Int(edge)) : 0
             for k in 0..<(pts.count - 1) {
@@ -701,55 +841,46 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         return !(usesRenderLook && (body.material ?? .standard).opacity < 1)
     }
 
-    /// The render look's backdrop: one screen-filling triangle, drawn first. A saved picture with a
+    /// The backdrop: one screen-filling triangle, drawn first. A saved picture with a
     /// transparent backdrop gets none (the clear colour is fully transparent then).
     private func drawBackdrop(_ enc: MTLRenderCommandEncoder, export: Bool) {
-        if export && background == .transparent { return }
+        if export && usesRenderLook && background == .transparent { return }
         enc.setRenderPipelineState(backdropPipeline)
         enc.setDepthStencilState(depthOff)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     }
 
-    /// Soft contact shadows: a blurred footprint under each opaque body, on the ground plane
-    /// (z = 0, or the lowest body bottom if something reaches below). One quad per body.
+    /// What the bodies leave on the ground (z = 0, or the lowest body bottom if something reaches below):
+    /// a soft contact shadow around the footprint and the shadow the key light casts.
     private func drawShadows(_ enc: MTLRenderCommandEncoder) {
-        guard scene.showShadows else { return }
-        var footprints: [(lo: SIMD3<Float>, hi: SIMD3<Float>)] = []
-        for body in scene.bodies where body.alpha >= 1 {
-            guard let b = buffers(for: body), b.boundsMin.x <= b.boundsMax.x else { continue }
-            footprints.append((b.boundsMin, b.boundsMax))
-        }
-        guard let lowest = footprints.map({ $0.lo.z }).min() else { return }
-        let ground = min(0, lowest)
+        guard let s = shadows else { return }
         // From below the ground there is nothing to cast a shadow on.
-        guard camera.eye.z > Double(ground) + 1e-3 else { return }
+        guard camera.eye.z > Double(s.floor.params.x) + 1e-3 else { return }
         let darkBackground = (clearColor.red + clearColor.green + clearColor.blue) / 3 < 0.5
-        let strength: Float = usesRenderLook ? background.shadowStrength : darkBackground ? 0.34 : 0.2
-        enc.setRenderPipelineState(shadowPipeline)
+        let strength: Float = usesRenderLook ? background.shadowStrength : darkBackground ? 0.42 : 0.2
+        var floor = s.floor
+        floor.params.z = min(strength * 2.6, 0.95)
+        floor.params.w = strength
+        enc.setRenderPipelineState(floorPipeline)
         enc.setDepthStencilState(depthReadOnly)
-        for f in footprints {
-            let sx = f.hi.x - f.lo.x, sy = f.hi.y - f.lo.y
-            let size = max(max(sx, sy), 0.5)
-            let height = max(f.lo.z - ground, 0)
-            // Floating parts throw a wider, fainter shadow: you can see they don't touch the bed.
-            let blur = size * 0.12 + height * 0.4
-            let darkness = strength / (1 + 2.5 * height / size)
-            var s = GPUShadow(rect: SIMD4(f.lo.x, f.lo.y, f.hi.x, f.hi.y),
-                              params: SIMD4(ground - size * 0.0005, blur, min(sx, sy) * 0.3, darkness))
-            enc.setVertexBytes(&s, length: MemoryLayout<GPUShadow>.stride, index: 2)
-            enc.setFragmentBytes(&s, length: MemoryLayout<GPUShadow>.stride, index: 2)
-            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
-        }
+        enc.setVertexBytes(&floor, length: MemoryLayout<GPUFloor>.stride, index: 2)
+        enc.setFragmentBytes(&floor, length: MemoryLayout<GPUFloor>.stride, index: 2)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
     }
 
-    private func encodeScene(_ enc: MTLRenderCommandEncoder, pick: Bool, export: Bool = false) {
+    private func encodeScene(_ enc: MTLRenderCommandEncoder, pick: Bool, export: Bool = false, transparent: Bool = false) {
         var u = uniforms(pick: pick, export: export)
         enc.setVertexBytes(&u, length: MemoryLayout<GPUUniforms>.stride, index: 1)
         enc.setFragmentBytes(&u, length: MemoryLayout<GPUUniforms>.stride, index: 1)
         enc.setFrontFacing(.counterClockwise)
         enc.setCullMode(.none)
         let renderLook = usesRenderLook && !pick
-        if renderLook { drawBackdrop(enc, export: export) }
+        if !pick {
+            // Always bound: the shaders declare them even when there is nothing to shade.
+            enc.setFragmentTexture(keyMap, index: 0)
+            enc.setFragmentTexture(floorMap, index: 1)
+        }
+        if renderLook || (!pick && !transparent && workingBackdrop != nil) { drawBackdrop(enc, export: export) }
 
         // Bodies: opaque ones first, then the ground shadows, then see-through previews on top.
         enc.setDepthBias(1, slopeScale: 1.5, clamp: 0.01)
@@ -883,8 +1014,9 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.clearDepth = 1
         pass.depthAttachment.storeAction = .dontCare
+        prepareShadows(cmd)
         guard let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        encodeScene(enc, pick: false, export: true)
+        encodeScene(enc, pick: false, export: true, transparent: transparent)
         enc.endEncoding()
         let bytesPerRow = width * 4
         guard let out = device.makeBuffer(length: bytesPerRow * height, options: .storageModeShared),

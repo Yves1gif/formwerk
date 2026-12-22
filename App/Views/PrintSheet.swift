@@ -359,6 +359,9 @@ struct WelcomeView: View {
                     benefit("1 · Sketch", "Draw a closed shape. Tap a line to type its exact size.", icon: "pencil.and.outline")
                     benefit("2 · Extrude", "Pull the arrow to make it solid. Round edges, add holes.", icon: "square.stack.3d.up")
                     benefit("3 · Print", "Check it, then send 3MF to Bambu Studio or PrusaSlicer.", icon: "printer")
+                    if AssistantAvailability.current == .ready {
+                        benefit("Or just describe it", "Say what you need in one sentence. Apple Intelligence designs it, on this device.", icon: "sparkles")
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .leading, spacing: Theme.Space.s) {
@@ -377,25 +380,27 @@ struct WelcomeView: View {
             }
             .frame(maxWidth: 560)
             .padding(.horizontal, Theme.Space.xl)
-            .padding(.top, Theme.Space.xxl)
+            .padding(.top, Theme.Space.xl)
             .padding(.bottom, Theme.Space.l)
             .frame(maxWidth: .infinity)
         }
         .formwerkBottomBar { buttons }
         #if os(macOS)
-        .frame(width: 720, height: 660)
+        .frame(width: 720, height: 700)
         #endif
     }
 
     private var hero: some View {
         VStack(spacing: Theme.Space.m) {
-            Image("LogoCube")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 104, height: 104)
-                .shadow(color: Theme.blue.opacity(0.35), radius: 24, y: 10)
-                .accessibilityHidden(true)
+            // The same show as on the start screen.
+            ZStack {
+                LaunchBackdrop()
+                LaunchShowView().padding(.vertical, -10)
+            }
+            .frame(height: 210)
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .shadow(color: Theme.blue.opacity(0.30), radius: 24, y: 12)
+            .padding(.bottom, Theme.Space.xs)
             Text("Welcome to Formwerk")
                 .font(Theme.title(34))
                 .multilineTextAlignment(.center)

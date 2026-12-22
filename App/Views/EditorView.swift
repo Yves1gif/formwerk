@@ -10,6 +10,8 @@ import UniformTypeIdentifiers
 struct EditorView: View {
     @ObservedObject var document: FormwerkDocument
     @StateObject private var model: EditorModel
+    @ObservedObject private var assistant: AssistantSession
+    @State private var safeArea = EdgeInsets()
     @Environment(\.undoManager) private var undoManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -33,7 +35,9 @@ struct EditorView: View {
 
     init(document: FormwerkDocument) {
         self.document = document
-        _model = StateObject(wrappedValue: EditorModel(document: document))
+        let model = EditorModel(document: document)
+        _model = StateObject(wrappedValue: model)
+        _assistant = ObservedObject(wrappedValue: model.assistant)
     }
 
     var body: some View {
@@ -63,11 +67,16 @@ struct EditorView: View {
                     .ignoresSafeArea()
             }
 
-            if compact {
-                compactLayout
-            } else {
-                regularLayout
+            Group {
+                if compact {
+                    compactLayout
+                } else {
+                    regularLayout
+                }
             }
+            .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { updateInsets($0) }
+            .onChange(of: compact) { _, _ in updateInsets(safeArea) }
+            .onChange(of: showsAssistant) { _, _ in updateInsets(safeArea) }
 
             PencilPaletteOverlay(model: model)
                 .ignoresSafeArea()
@@ -85,12 +94,18 @@ struct EditorView: View {
                 .allowsHitTesting(false)
             }
         }
+        #if os(macOS)
+        // A fixed smallest window: otherwise macOS asks the panels, whose texts get endlessly tall when squeezed.
+        .frame(minWidth: 820, maxWidth: .infinity, minHeight: 560, maxHeight: .infinity)
+        #endif
         .background(colorScheme == .dark ? Color(red: 0.11, green: 0.118, blue: 0.133) : Color(red: 0.925, green: 0.933, blue: 0.949))
         .onAppear {
             model.undoManager = undoManager
             updateColors()
             if ScreenshotMode.current == .tutorial {
                 tutorial = .start(.firstPart, in: model)
+            } else if ScreenshotMode.current == .welcome {
+                showWelcome = true
             } else if let shot = ScreenshotMode.current {
                 prepareWhenBuilt(shot)
             } else if !welcomeSeen {
@@ -105,6 +120,7 @@ struct EditorView: View {
         .demoHooks(model: model, showPrint: $showPrint, showRender: $showRender,  // Demo: -formwerkDemo only
                    showTutorials: $showTutorials, tutorial: $tutorial)
         .toolbar { toolbarContent }
+        .clearWindowToolbar()
         .sheet(isPresented: $showTutorials) {
             TutorialPicker(designIsEmpty: model.design.features.isEmpty) { t in
                 withAnimation(Theme.Motion.snappy) { tutorial = .start(t, in: model) }
@@ -173,7 +189,7 @@ struct EditorView: View {
     /// Screenshot mode: set the scene up once the model is built (a slow simulator can take a while).
     private func prepareWhenBuilt(_ shot: ScreenshotMode, tries: Int = 0) {
         DispatchQueue.main.asyncAfter(deadline: .now() + (tries == 0 ? 1.5 : 0.5)) {
-            if (model.isBuilding || model.output.bounds.isEmpty) && tries < 60 {
+            if (model.isBuilding || model.output.bounds.isEmpty && !shot.design.features.isEmpty) && tries < 60 {
                 prepareWhenBuilt(shot, tries: tries + 1)
             } else {
                 shot.prepare(model, showPrint: $showPrint)
@@ -181,8 +197,23 @@ struct EditorView: View {
         }
     }
 
+    private var isEmpty: Bool { model.design.features.isEmpty && model.sketch == nil && model.tool == nil }
+
     private var showsInspector: Bool {
         model.tool != nil || model.sketch != nil || !model.selection.isEmpty || model.section != nil
+    }
+
+    /// The assistant's panel shows once there is something to change (an empty design has the field on its card).
+    private var showsAssistant: Bool {
+        assistant.isOpen && model.sketch == nil && model.tool == nil
+    }
+
+    /// Tells the camera which part of the 3D view stays free of bars and panels.
+    private func updateInsets(_ safe: EdgeInsets) {
+        safeArea = safe
+        let i = compact ? EdgeInsets(top: safe.top + 56, leading: 12, bottom: safe.bottom + (showsAssistant ? 340 : 190), trailing: 12)
+            : EdgeInsets(top: safe.top + 20, leading: safe.leading + 104, bottom: safe.bottom + (showsAssistant ? 260 : 76), trailing: safe.trailing + 104)
+        model.viewInsets = i
     }
 
     private var regularLayout: some View {
@@ -191,29 +222,34 @@ struct EditorView: View {
                 if model.sketch != nil {
                     SketchTopBar(model: model)
                 }
-                HStack(alignment: .top, spacing: 12) {
-                    if model.sketch != nil {
-                        SketchToolbar(model: model)
-                    } else {
-                        ToolRail(model: model, showPrint: $showPrint, showImport: $showImport)
+                ZStack {
+                    HStack(alignment: .top, spacing: 12) {
+                        if model.sketch != nil {
+                            SketchToolbar(model: model)
+                        } else {
+                            ToolRail(model: model, showPrint: $showPrint, showImport: $showImport)
+                        }
+                        Spacer(minLength: 0)
+                        if showsInspector {
+                            Inspector(model: model)
+                                .frame(width: 280)
+                                .transition(Theme.Motion.panel(from: .topTrailing))
+                        }
                     }
-                    Spacer(minLength: 0)
-                    if showsInspector {
-                        Inspector(model: model)
-                            .frame(width: 280)
-                            .transition(Theme.Motion.panel(from: .topTrailing))
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    // Beside the tools, not below them: in a low window there is no room for both on top of each other.
+                    if isEmpty {
+                        EmptyDesignCard(model: model, session: assistant, showImport: $showImport, coaching: tutorial != nil)
                     }
-                }
-                Spacer(minLength: 0)
-                if model.design.features.isEmpty && model.sketch == nil && model.tool == nil {
-                    EmptyDesignCard(model: model, showImport: $showImport)
-                    Spacer(minLength: 0)
                 }
                 if let toast = model.toast {
                     ToastView(toast: toast).transition(Theme.Motion.slide(from: .bottom))
                 }
                 TutorialCoach(model: model, run: $tutorial, printShown: showPrint)
                 ContextBar(model: model)
+                if showsAssistant && (!isEmpty || tutorial != nil) {
+                    AssistantPanel(session: assistant).transition(Theme.Motion.slide(from: .bottom))
+                }
                 if model.sketch == nil {
                     TimelineView(model: model)
                 }
@@ -222,6 +258,7 @@ struct EditorView: View {
         .padding(12)
         .animation(Theme.Motion.snappy, value: model.toast)
         .animation(Theme.Motion.snappy, value: showsInspector)
+        .animation(Theme.Motion.snappy, value: showsAssistant)
         .animation(Theme.Motion.snappy, value: model.sketch == nil)
     }
 
@@ -231,8 +268,8 @@ struct EditorView: View {
                 SketchTopBar(model: model)
             }
             Spacer(minLength: 0)
-            if model.design.features.isEmpty && model.sketch == nil && model.tool == nil {
-                EmptyDesignCard(model: model, showImport: $showImport)
+            if isEmpty {
+                EmptyDesignCard(model: model, session: assistant, showImport: $showImport, coaching: tutorial != nil)
                 Spacer(minLength: 0)
             }
             if let toast = model.toast {
@@ -246,6 +283,9 @@ struct EditorView: View {
                     .transition(Theme.Motion.panel(from: .bottom))
             }
             ContextBar(model: model)
+            if showsAssistant && (!isEmpty || tutorial != nil) {
+                AssistantPanel(session: assistant).transition(Theme.Motion.slide(from: .bottom))
+            }
             if model.sketch == nil && model.tool == nil {
                 TimelineView(model: model)
             }
@@ -325,9 +365,11 @@ struct EditorView: View {
         guard let r = model.renderer else { return }
         if colorScheme == .dark {
             r.clearColor = MTLClearColor(red: 0.11, green: 0.118, blue: 0.133, alpha: 1)
+            r.workingBackdrop = (SIMD3(0.155, 0.165, 0.19), SIMD3(0.075, 0.08, 0.095), 0.35)
             r.gridColor = SIMD4(0.75, 0.78, 0.85, 1)
         } else {
             r.clearColor = MTLClearColor(red: 0.925, green: 0.933, blue: 0.949, alpha: 1)
+            r.workingBackdrop = (SIMD3(0.965, 0.972, 0.985), SIMD3(0.865, 0.88, 0.91), 0.03)
             r.gridColor = SIMD4(0.3, 0.32, 0.36, 1)
         }
         r.setNeedsDisplay()
@@ -371,10 +413,16 @@ struct ToastView: View {
     }
 }
 
-/// Shown on a new, empty design: the three ways to start, on one glass card.
+/// Shown on a new, empty design: describe it, or one of the three ways to start by hand, on one glass card.
 struct EmptyDesignCard: View {
     @ObservedObject var model: EditorModel
+    @ObservedObject var session: AssistantSession
     @Binding var showImport: Bool
+    /// A tutorial is running: it asks for a sketch, so the card points there and nowhere else.
+    var coaching = false
+
+    private var asks: Bool { !coaching && AssistantAvailability.current != .unsupported }
+    private var ready: Bool { !coaching && AssistantAvailability.current == .ready }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
@@ -382,12 +430,18 @@ struct EmptyDesignCard: View {
                 Text("What are you making?").font(Theme.title(26))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text("Start with a sketch on the ground, or drop in a basic shape and change it later.")
+                Text(ready ? "Describe it and Formwerk designs it, or start by hand." : "Start with a sketch on the ground, or drop in a basic shape and change it later.")
                     .font(.body).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if asks {
+                VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                    AssistantGate { AssistantField(session: session) }
+                    if ready { AssistantNote() }
+                }
+            }
             HStack(spacing: Theme.Space.xs) {
-                startButton("Sketch", icon: "pencil.and.outline", prominent: true) { model.startSketch() }
+                startButton("Sketch", icon: "pencil.and.outline", prominent: !ready) { model.startSketch() }
                     .demoAnchor("empty.sketch")  // Demo
                 startButton("Box", icon: "cube") { model.start(.box) }
                     .demoAnchor("empty.box")  // Demo
@@ -465,5 +519,17 @@ struct SketchTopBar: View {
         .fixedSize()
         .padding(.leading, Theme.Space.m).padding(.trailing, 6).padding(.vertical, 6)
         .glassPanel(radius: Theme.Radius.bar)
+    }
+}
+
+private extension View {
+    /// Mac: the 3D view runs up behind the title bar instead of ending at a white strip.
+    @ViewBuilder
+    func clearWindowToolbar() -> some View {
+        #if os(macOS)
+        if #available(macOS 15, *) { toolbarBackgroundVisibility(.hidden, for: .windowToolbar) } else { toolbarBackground(.hidden, for: .windowToolbar) }
+        #else
+        self
+        #endif
     }
 }

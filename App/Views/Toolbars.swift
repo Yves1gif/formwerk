@@ -12,6 +12,10 @@ struct ToolRail: View {
     var body: some View {
         let layout = horizontal ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
         let rail = layout {
+            if AssistantAvailability.current != .unsupported {
+                RailButton(title: "AI", icon: "sparkles", active: false) { withAnimation(Theme.Motion.snappy) { model.assistant.open() } }
+                    .accessibilityLabel(Text("Design with AI"))
+            }
             RailButton(title: "Sketch", icon: "pencil.and.outline", active: false) { model.startSketch() }
                 .demoAnchor("rail.sketch")  // Demo
             Divider().frame(width: horizontal ? nil : 30, height: horizontal ? 30 : nil)
