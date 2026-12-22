@@ -213,7 +213,7 @@ extension SelfTest {
         }
         func failed() -> [String] { m.output.statuses.values.compactMap { if case .error(let e) = $0 { return e } else { return nil } } }
         var box = PartPlan(kind: .box)
-        box.width = 80; box.depth = 50; box.height = 30
+        box.width = 80; box.depth = 50; box.height = 30; box.name = "Test"
         let inserted = await plan(box, changing: false)
         check("Assistant designs a box", inserted && m.output.bodies.count == 1 && failed().isEmpty && abs(m.output.bounds.size.x - 80) < 0.01, "\(failed())")
         check("Assistant part can be changed", m.assistant.canChange && m.assistant.plan == box)

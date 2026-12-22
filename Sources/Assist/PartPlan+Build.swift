@@ -502,21 +502,54 @@ private struct StepBuilder {
     mutating func turned(_ p: PartPlan) {
         var outline = [Vec2(0, 0)], z = 0.0
         func add2(_ v: Vec2) { if (outline[outline.count - 1] - v).length > 0.05 { outline.append(v) } }
-        for r in p.rings {
+        let head = p.figure == .pawn ? p.rings.last : nil
+        for r in p.rings.dropLast(head == nil ? 0 : 1) {
             add2(Vec2(max(r.bottom / 2, 0.4), z))
             z += r.height
             add2(Vec2(max(r.top / 2, 0.4), z))
         }
-        if p.inner > 0 {
+        var ball: Vec2?
+        if let head {
+            // A ball on its neck: through the neck's edge and the top on the axis.
+            let neck = max(head.bottom / 2, 0.8), r = (neck * neck + head.height * head.height) / (2 * head.height)
+            add2(Vec2(neck, z))
+            z += head.height
+            outline.append(Vec2(0, z))
+            ball = Vec2(0, z - r)
+        } else if p.inner > 0 {
             let floor = max(z - (p.rings.last?.height ?? z) * (p.rings.count > 1 ? 0.8 : 0.9), 1.6)
             add2(Vec2(p.inner / 2, z)); add2(Vec2(p.inner / 2, floor)); add2(Vec2(0, floor))
         } else {
             add2(Vec2(0, z))
         }
-        let s = sketch(.origin(.xz, offset: 0)) { Templates.polygon(&$0, outline) }
+        let s = sketch(.origin(.xz, offset: 0)) { sk in
+            guard let ball else { _ = Templates.polygon(&sk, outline); return }
+            let ids = outline.map { sk.addPoint($0) }, last = ids.count - 1
+            for i in 0..<(last - 1) { sk.addLine(ids[i], ids[i + 1]) }
+            sk.addArc(center: sk.addPoint(ball), start: ids[last - 1], end: ids[last])
+            sk.addLine(ids[last], ids[0])
+        }
         let foot = p.rings[0]
         let id = add(.revolve(RevolveFeature(sketch: s, regionSeeds: [Vec2(min(foot.bottom, max(foot.top, 1)) * 0.2, min(foot.height * 0.3, 1))], axisCurve: nil)))
         main = id.uuidString
+        let top = p.rings[p.rings.count - 1], widest = p.rings.map { max($0.bottom, $0.top) }.max() ?? top.top
+        switch p.figure {
+        case .rook where p.inner > 0:
+            // Battlements: a cross cut down into the rim.
+            let half = top.top * 0.11, long = top.top, deep = top.height * 0.42
+            let cross = [Vec2(half, half), Vec2(long, half), Vec2(long, -half), Vec2(half, -half), Vec2(half, -long), Vec2(-half, -long),
+                         Vec2(-half, -half), Vec2(-long, -half), Vec2(-long, half), Vec2(-half, half), Vec2(-half, long), Vec2(half, long)]
+            _ = extrude(sketch(.origin(.xy, offset: z - deep)) { _ = Templates.polygon(&$0, cross) }, seed: .zero, deep + 1, mode: .cut, target: main)
+        case .rocket:
+            // Four fins that also make it stand safely.
+            let out = widest * 0.95, up = z * 0.34, thick = max(z * 0.035, 1.6)
+            let fin = [Vec2(-out, 0), Vec2(out, 0), Vec2(out, z * 0.07), Vec2(widest * 0.4, up), Vec2(-widest * 0.4, up), Vec2(-out, z * 0.07)]
+            for plane in [OriginPlane.xz, .yz] {
+                let s = sketch(.origin(plane, offset: 0)) { _ = Templates.polygon(&$0, fin) }
+                add(.extrude(ExtrudeFeature(sketch: s, regionSeeds: [Vec2(0, z * 0.05)], distance: thick, symmetric: true, mode: .join, target: main)))
+            }
+        default: break
+        }
     }
 
     /// Free letters. Words get a bar along the bottom, so they come off the printer in one piece.

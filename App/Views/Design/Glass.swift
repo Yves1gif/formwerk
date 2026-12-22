@@ -101,7 +101,12 @@ extension View {
     @ViewBuilder
     func formwerkBottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
         if #available(iOS 26, macOS 26, *) {
+            #if os(macOS)
+            // The Mac's soft edge lets text show between the buttons: a clear cut reads better there.
+            safeAreaBar(edge: .bottom) { bar().frame(maxWidth: .infinity) }.scrollEdgeEffectStyle(.hard, for: .bottom)
+            #else
             safeAreaBar(edge: .bottom) { bar() }
+            #endif
         } else {
             safeAreaInset(edge: .bottom, spacing: 0) {
                 bar()

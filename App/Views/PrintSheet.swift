@@ -355,7 +355,8 @@ struct WelcomeView: View {
         ScrollView {
             VStack(spacing: Theme.Space.xl) {
                 hero
-                VStack(alignment: .leading, spacing: Theme.Space.l) {
+                // Two columns where there is room, so everything shows without scrolling.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: Theme.Space.l, alignment: .topLeading)], alignment: .leading, spacing: Theme.Space.l) {
                     benefit("1 · Sketch", "Draw a closed shape. Tap a line to type its exact size.", icon: "pencil.and.outline")
                     benefit("2 · Extrude", "Pull the arrow to make it solid. Round edges, add holes.", icon: "square.stack.3d.up")
                     benefit("3 · Print", "Check it, then send 3MF to Bambu Studio or PrusaSlicer.", icon: "printer")
@@ -378,7 +379,7 @@ struct WelcomeView: View {
                 .padding(Theme.Space.m)
                 .background(Theme.quietFill, in: RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous))
             }
-            .frame(maxWidth: 560)
+            .frame(maxWidth: 680)
             .padding(.horizontal, Theme.Space.xl)
             .padding(.top, Theme.Space.xl)
             .padding(.bottom, Theme.Space.l)
@@ -386,7 +387,7 @@ struct WelcomeView: View {
         }
         .formwerkBottomBar { buttons }
         #if os(macOS)
-        .frame(width: 720, height: 700)
+        .frame(width: 760, height: 740)
         #endif
     }
 
@@ -397,7 +398,7 @@ struct WelcomeView: View {
                 LaunchBackdrop()
                 LaunchShowView().padding(.vertical, -10)
             }
-            .frame(height: 210)
+            .frame(height: 172)
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .shadow(color: Theme.blue.opacity(0.30), radius: 24, y: 12)
             .padding(.bottom, Theme.Space.xs)

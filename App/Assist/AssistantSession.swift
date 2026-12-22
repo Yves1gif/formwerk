@@ -7,8 +7,8 @@ final class AssistantSession: ObservableObject {
     enum Phase: Equatable {
         case idle
         case reading
-        case sizing(PartPlan.Kind)
-        case building(PartPlan.Kind)
+        case sizing(PartPlan)
+        case building(PartPlan)
         case done
         case failed(AssistantFailure)
 
@@ -96,7 +96,7 @@ final class AssistantSession: ObservableObject {
                 let next: PartPlan
                 if let before { next = try await designer.change(before, request: request) } else { next = try await designer.plan(for: request) }
                 try Task.checkCancellation()
-                self.phase = .building(next.kind)
+                self.phase = .building(next)
                 try await self.build(next, changing: before != nil)
                 self.text = ""
                 self.phase = .done
@@ -112,6 +112,8 @@ final class AssistantSession: ObservableObject {
 
     /// Builds a plan out of sight and, if it is sound, writes it into the design.
     func build(_ plan: PartPlan, changing: Bool) async throws {
+        var plan = plan
+        if plan.name.isEmpty { plan.name = String(localized: plan.title) }
         guard let part = await check(plan.design()) else { throw AssistantFailure.failed }
         try Task.checkCancellation()
         isOpen = true
@@ -228,7 +230,22 @@ extension PartPlan.Kind {
     }
 }
 
+extension PartPlan.Figure {
+    var title: LocalizedStringResource {
+        switch self {
+        case .rook: "Chess rook"
+        case .pawn: "Chess pawn"
+        case .lighthouse: "Lighthouse"
+        case .rocket: "Rocket"
+        case .trophy: "Trophy"
+        case .candlestick: "Candlestick"
+        }
+    }
+}
+
 extension PartPlan {
+    var title: LocalizedStringResource { figure?.title ?? kind.title }
+
     /// Things worth asking for next.
     var ideas: [LocalizedStringResource] {
         switch kind {

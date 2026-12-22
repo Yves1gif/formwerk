@@ -530,7 +530,7 @@
  "Pen holder for 8 pens": "8 पेन के लिए पेन होल्डर",
  "Name tag with LEA": "LEA नाम का टैग",
  "Gear with 24 teeth": "24 दाँतों वाला गियर",
- "Chess rook, 60 mm tall": "शतरंज का हाथी (rook), 60 mm ऊँचा",
+ "Chess rook, 60 mm tall": "शतरंज का रूक, 60 mm ऊँचा",
  "Reading your idea …": "आपका विचार पढ़ा जा रहा है …",
  "%@: working out the sizes …": "%@: माप तय किए जा रहे हैं …",
  "%@: building …": "%@: बनाया जा रहा है …",
@@ -583,5 +583,11 @@
  "Without a lid": "बिना ढक्कन",
  "Without compartments": "बिना खानों के",
  "Or just describe it": "या बस बताइए",
- "Say what you need in one sentence. Apple Intelligence designs it, on this device.": "एक वाक्य में बताइए कि क्या चाहिए। Apple Intelligence इसे इसी डिवाइस पर डिज़ाइन करता है।"
+ "Say what you need in one sentence. Apple Intelligence designs it, on this device.": "एक वाक्य में बताइए कि क्या चाहिए। Apple Intelligence इसे इसी डिवाइस पर डिज़ाइन करता है।",
+ "Chess rook": "शतरंज का रूक",
+ "Chess pawn": "शतरंज का प्यादा",
+ "Lighthouse": "लाइटहाउस",
+ "Rocket": "रॉकेट",
+ "Trophy": "ट्रॉफ़ी",
+ "Candlestick": "मोमबत्ती स्टैंड"
 }

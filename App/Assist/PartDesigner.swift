@@ -48,7 +48,7 @@ enum AssistantFailure: Error, Equatable {
 @available(iOS 26, macOS 26, *)
 struct PartDesigner {
     /// Told as soon as the kind is known (the sizes take a moment longer).
-    var onKind: (@Sendable (PartPlan.Kind) -> Void)?
+    var onKind: (@Sendable (PartPlan) -> Void)?
 
     /// Loads the model into memory while the person is still typing.
     static func warmUp() { LanguageModelSession(instructions: kindRules).prewarm() }
@@ -56,10 +56,17 @@ struct PartDesigner {
     func plan(for request: String) async throws -> PartPlan {
         let text = RequestReader.normalized(PartPlan.clean(request, limit: 400))
         do {
+            let named = PartPlan.Figure.named(in: text)
             let chooser = LanguageModelSession(instructions: Self.kindRules)
-            let kind = try await chooser.respond(to: text, generating: Choice.self, options: Self.exact).content.kind.kind
-            onKind?(kind)
-            return try await sizes(kind, request: text)
+            let kind = named != nil ? .turned : try await chooser.respond(to: text, generating: Choice.self, options: Self.exact).content.kind
+            if let figure = named ?? kind.figure {
+                onKind?(PartPlan(figure))
+                // One size or none: nothing to ask the model for.
+                if let known = PartPlan.figure(figure, request: text) { return known.repaired() }
+                return try await self.figure(figure, request: text).repaired()
+            }
+            onKind?(PartPlan(kind: kind.kind))
+            return try await sizes(kind.kind, request: text)
         } catch { throw Self.failure(error) }
     }
 
@@ -94,6 +101,15 @@ struct PartDesigner {
             if let newText { next.text = newText }
             return next.repaired()
         } catch { throw Self.failure(error) }
+    }
+
+    private func figure(_ figure: PartPlan.Figure, request: String) async throws -> PartPlan {
+        try Task.checkCancellation()
+        let session = LanguageModelSession(instructions: Self.sizeRules)
+        let sizes = try await session.respond(to: request, generating: FigureSizes.self, options: Self.exact).content
+        var p = PartPlan(figure, height: sizes.height > 0 ? sizes.height : nil, opening: sizes.opening > 0 ? sizes.opening : nil)
+        if sizes.diameter > 0 { p = p.applying([PartChange(field: "diameter", how: .setTo, amount: sizes.diameter)]) }
+        return p
     }
 
     private func sizes(_ kind: PartPlan.Kind, request: String) async throws -> PartPlan {
@@ -162,7 +178,13 @@ struct PartDesigner {
     gear: a wheel with teeth, only if gear, cog or teeth are mentioned
     wedge: door stop, wedge, ramp
     table: table, desk, stool, bench, chair
-    turned: a round shape that gets wider and narrower: chess piece (rook, pawn), lighthouse, tower, rocket, trophy, candlestick, spinning top, column, cone, bottle
+    rook: the chess piece rook (Turm, tour, torre, kale)
+    pawn: the chess piece pawn (Bauer, pion, peón, piyon)
+    lighthouse: lighthouse
+    rocket: rocket, spaceship
+    trophy: trophy, winner's cup
+    candlestick: candlestick, holder for a tall candle
+    turned: any other round shape that gets wider and narrower: chess king, queen or bishop, tower, spinning top, column, cone, bottle
     letters: a single letter, number or word standing by itself
     custom: everything else, made of simple boxes and cylinders: house, robot, stairs, car, bridge
     """
@@ -184,8 +206,9 @@ struct PartDesigner {
     }
 
     @Generable enum ChosenKind: String, CaseIterable {
-        case box, plate, round, pot, tag, bracket, hook, stand, holder, comb, gear, wedge, table, turned, letters, custom
+        case box, plate, round, pot, tag, bracket, hook, stand, holder, comb, gear, wedge, table, rook, pawn, lighthouse, rocket, trophy, candlestick, turned, letters, custom
         var kind: PartPlan.Kind { PartPlan.Kind(rawValue: rawValue) ?? .custom }
+        var figure: PartPlan.Figure? { PartPlan.Figure(rawValue: rawValue) }
     }
 
     /// The questions for one kind of part.
@@ -212,6 +235,12 @@ struct PartDesigner {
         case .letters: LetterSizes.self
         case .custom: CustomSizes.self
         }
+    }
+
+    @Generable struct FigureSizes {
+        @Guide(description: "Height of the whole part; 0 if the request doesn't say") var height: Double
+        @Guide(description: "Diameter at the widest place; 0 if the request doesn't say") var diameter: Double
+        @Guide(description: "Diameter of the opening at the top, for example for a candle; 0 if the request doesn't say") var opening: Double
     }
 
     @Generable struct BoxSizes: PartSizes {

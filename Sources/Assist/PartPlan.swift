@@ -49,6 +49,8 @@ struct PartPlan: Codable, Equatable, Sendable {
     var extra = false
     var pieces: [Piece] = []
     var rings: [Ring] = []
+    /// A `turned` part with a well-known outline and its extras (battlements, fins).
+    var figure: Figure?
 
     init(kind: Kind) { self.kind = kind }
 
@@ -144,9 +146,9 @@ struct PartPlan: Codable, Equatable, Sendable {
             fix(&p.inner, max(min(p.width, p.depth) * 0.1, 4), 2, min(p.width, p.depth) * 0.35)
             p.radius = min(max(p.radius, 0), p.height * 3)   // height of a back rest, 0 = none
         case .turned:
-            p.rings = p.rings.prefix(8).filter { $0.height > 0 && ($0.bottom > 0 || $0.top > 0) }.map { r in
+            p.rings = p.rings.prefix(24).filter { $0.height > 0 && ($0.bottom > 0 || $0.top > 0) }.map { r in
                 func width(_ v: Double) -> Double { v.isFinite ? min(max(v, 0), 400) : 20 }
-                return Ring(bottom: width(r.bottom), top: width(r.top), height: min(max(r.height, 0.8), 400))
+                return Ring(bottom: width(r.bottom), top: width(r.top), height: min(max(r.height, p.figure == nil ? 0.8 : 0.02), 400))
             }
             if p.rings.isEmpty { p.rings = [Ring(bottom: 30, top: 30, height: 5), Ring(bottom: 20, top: 16, height: 30)] }
             p.rings[0].bottom = max(p.rings[0].bottom, 5)

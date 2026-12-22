@@ -85,6 +85,48 @@ final class AssistantTests: XCTestCase {
         }
     }
 
+    /// The known shapes: right height, one sound body, no warning; small, large and after a change.
+    func testFiguresBuild() throws {
+        for figure in PartPlan.Figure.allCases {
+            for height in [nil, 25, 300] as [Double?] {
+                let plan = PartPlan(figure, height: height).repaired()
+                let part = try XCTUnwrap(CheckedPart(plan.design()), "\(figure) \(height ?? 0)")
+                XCTAssertEqual(part.bodies.count, 1, "\(figure)")
+                XCTAssertEqual(part.design.features.count, plan.design().features.count, "\(figure) \(height ?? 0): a step was dropped")
+                XCTAssertEqual(part.main.size.z, height ?? figure.height, accuracy: 0.05, "\(figure)")
+                XCTAssertEqual(part.main.min.z, 0, accuracy: 0.01, "\(figure)")
+            }
+            let wider = PartPlan(figure).repaired().applying([.init(field: "diameter", how: .multiplyBy, amount: 1.5), .init(field: "height", how: .increaseBy, amount: 10)])
+            let part = try XCTUnwrap(CheckedPart(wider.repaired().design()), "\(figure) changed")
+            XCTAssertEqual(part.main.size.z, figure.height + 10, accuracy: 0.05, "\(figure)")
+        }
+    }
+
+    func testFiguresAreRecognisedByName() {
+        for (words, figure) in [("Leuchtturm 120 mm hoch", PartPlan.Figure.lighthouse), ("Schachturm, 60 mm hoch", .rook), ("Chess rook, 60 mm tall", .rook),
+                                ("チェスのルーク 高さ60 mm", .rook), ("Une fusée", .rocket), ("قلعة شطرنج بارتفاع 60 mm", .rook), ("Kerzenständer für 22 mm Kerzen", .candlestick),
+                                ("Wieża szachowa, wysokość 60 mm", .rook), ("奖杯", .trophy), ("Un phare de 120 mm", .lighthouse)] {
+            XCTAssertEqual(PartPlan.Figure.named(in: words), figure, words)
+        }
+        // The app's own example, in every language.
+        for words in ["Schachturm, 60 mm hoch", "Tour d'échecs, 60 mm de haut", "Torre degli scacchi, alta 60 mm", "Torre de ajedrez, 60 mm de alto", "Torre de xadrez, 60 mm de altura", "Schaaktoren, 60 mm hoog", "Satranç kalesi, 60 mm yüksek", "Wieża szachowa, wysokość 60 mm", "チェスのルーク 高さ60 mm", "체스 룩, 높이 60 mm", "国际象棋的车，高60 mm", "西洋棋的城堡，高60 mm", "शतरंज का रूक, 60 mm ऊँचा", "قلعة شطرنج بارتفاع 60 mm", "Benteng catur, tinggi 60 mm"] {
+            XCTAssertEqual(PartPlan.Figure.named(in: RequestReader.normalized(words)), .rook, words)
+        }
+        for words in ["Halter für Raketen", "rocket keyring", "Turm", "Box 80 x 50 x 30 mm", "Schlüsselanhänger Leuchtturm", "pen holder"] {
+            XCTAssertNil(PartPlan.Figure.named(in: words), words)
+        }
+    }
+
+    func testFigureSizesFromTheRequest() throws {
+        func height(_ p: PartPlan?) -> Double { (p?.rings.map(\.height).reduce(0, +) ?? -1).rounded() }
+        XCTAssertEqual(height(.figure(.rook, request: "Schachturm")), 60)
+        XCTAssertEqual(height(.figure(.rook, request: "Schachturm, 45 mm hoch")), 45)
+        XCTAssertEqual(PartPlan.figure(.candlestick, request: "Kerzenständer für 22 mm Kerzen")?.inner, 22)
+        let wide = try XCTUnwrap(PartPlan.figure(.rook, request: "rook, 30 mm diameter"))
+        XCTAssertEqual(wide.rings.map { max($0.bottom, $0.top) }.max() ?? 0, 30, accuracy: 0.01)
+        XCTAssertNil(PartPlan.figure(.trophy, request: "trophy 120 high, 60 wide"))
+    }
+
     func testSizesComeOutAsAsked() throws {
         var p = PartPlan(kind: .box)
         p.width = 80; p.depth = 50; p.height = 30; p.wall = 2

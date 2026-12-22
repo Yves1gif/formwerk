@@ -30,8 +30,8 @@ enum ScreenshotMode: String {
     #if os(macOS)
     /// Opens a new window on the template (screenshot mode only) and closes the Open panel.
     @MainActor static func openOnMac() {
-        if UserDefaults.standard.bool(forKey: "formwerkDark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            if UserDefaults.standard.bool(forKey: "formwerkDark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
             for w in NSApp.windows where w is NSOpenPanel { w.close() }
             if current != .start { NSDocumentController.shared.newDocument(nil) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {

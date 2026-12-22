@@ -1,24 +1,25 @@
 import SwiftUI
 
 /// The show above the title of the iPad and iPhone start screen. On short screens (landscape phones, small windows)
-/// there is no room above the title: the part then turns large and faint behind it.
+/// there is no room above the title: the part then stands beside it, or is left out.
 struct LaunchStage: View {
     /// Where the system put the title, in the start screen's coordinates.
     let title: CGRect
     let screen: CGSize
+    /// Fixed moment for still pictures; nil = play.
+    var time: Double?
 
     var body: some View {
         let room = title.minY
         let height = min(max(room - 16, 0), 520), width = min(screen.width, height * 1.5)
         if height >= 150 {
-            LaunchShowView()
+            LaunchShowView(time: time)
                 .frame(width: width, height: height)
                 .position(x: title.midX, y: room - height / 2 - 4)
-        } else {
-            LaunchShowView()
-                .frame(width: max(screen.width, 300), height: max(screen.height * 0.9, 300))
-                .position(x: screen.width / 2, y: screen.height / 2)
-                .opacity(0.28)
+        } else if title.minX >= 170 {
+            LaunchShowView(time: time)
+                .frame(width: title.minX * 1.15, height: min(title.minX, screen.height * 0.8))
+                .position(x: title.minX * 0.52, y: screen.height / 2)
         }
     }
 }

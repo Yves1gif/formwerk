@@ -108,7 +108,7 @@ struct AssistantField: View {
     private func summary(_ plan: PartPlan) -> String {
         let s = session.size, n = { (v: Double) in Format.number(v, digits: 1) }
         // Isolated, so the sizes keep their order in right-to-left languages.
-        return "\(String(localized: plan.kind.title)) · \u{2066}\(n(s.x)) × \(n(s.y)) × \(n(s.z)) mm\u{2069}"
+        return "\(String(localized: plan.title)) · \u{2066}\(n(s.x)) × \(n(s.y)) × \(n(s.z)) mm\u{2069}"
     }
 
     private var ideas: some View {
@@ -145,8 +145,8 @@ extension AssistantSession.Phase {
         switch self {
         case .idle: nil
         case .reading: "Reading your idea …"
-        case .sizing(let kind): "\(String(localized: kind.title)): working out the sizes …"
-        case .building(let kind): "\(String(localized: kind.title)): building …"
+        case .sizing(let part): "\(String(localized: part.title)): working out the sizes …"
+        case .building(let part): "\(String(localized: part.title)): building …"
         case .done: "Done"
         case .failed(.declined): "That can't be designed here. Describe a part to print."
         case .failed(.language): "Apple's model doesn't speak this language yet. Try it in English."
