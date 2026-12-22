@@ -118,6 +118,8 @@ struct SketchSession {
     var regions: [SketchRegion] = []
     var regionFills: [[SIMD3<Float>]] = []
     var editingDimension: Int?
+    /// Dimension tool: the line tapped last, while its length is still open for typing.
+    var dimensionPick: DimensionPick?
     var undoStack: [Sketch] = []
     var redoStack: [Sketch] = []
     /// Model vertices lying on the sketch plane (snap targets).
@@ -140,6 +142,12 @@ struct SketchSession {
     var lastSnapTarget: String?
     /// Set by edits; a new closed area after an edit gives a success haptic.
     var regionHapticPending = false
+
+    struct DimensionPick {
+        var curve: Int
+        /// The length dimension this tap added (removed again if a second line makes it an angle).
+        var created: Int?
+    }
 
     /// The last offset, kept so typing another distance redoes it instead of adding a second copy.
     struct OffsetEdit {

@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "Dein Handyständer ist fertig!",
  "Your wall hook is ready!": "Dein Wandhaken ist fertig!",
  "Z": "Z",
- "≈ %lld min": "≈ %lld Min."
+ "≈ %lld min": "≈ %lld Min.",
+ "This is too big for the edge. Try a smaller value.": "Das ist zu gross für die Kante. Versuche einen kleineren Wert.",
+ "This shape can't be tapered this much. Try a smaller angle.": "Diese Form lässt sich nicht so stark verjüngen. Versuche einen kleineren Winkel.",
+ "The shape isn't closed. Check that its corners meet.": "Die Form ist nicht geschlossen. Prüfe, ob sich die Ecken berühren.",
+ "This would remove the whole body.": "Das würde den ganzen Körper entfernen.",
+ "The shape crosses the axis. Draw it on one side of the axis.": "Die Form kreuzt die Achse. Zeichne sie auf einer Seite der Achse.",
+ "This STEP file can't be read or has no solid parts.": "Diese STEP-Datei ist nicht lesbar oder enthält keine festen Teile.",
+ "This step didn't work. Try other values.": "Dieser Schritt hat nicht geklappt. Versuche andere Werte.",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "So lässt sich dieses Teil nicht aushöhlen. Versuche eine dünnere Wand oder höhle es aus, bevor du Text und kleine Details hinzufügst."
 }

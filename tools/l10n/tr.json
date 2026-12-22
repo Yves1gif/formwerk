@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "Telefon standınız hazır!",
  "Your wall hook is ready!": "Duvar askınız hazır!",
  "Z": "Z",
- "≈ %lld min": "≈ %lld dk"
+ "≈ %lld min": "≈ %lld dk",
+ "This is too big for the edge. Try a smaller value.": "Bu, kenar için çok büyük. Daha küçük bir değer dene.",
+ "This shape can't be tapered this much. Try a smaller angle.": "Bu şekil bu kadar daraltılamaz. Daha küçük bir açı dene.",
+ "The shape isn't closed. Check that its corners meet.": "Şekil kapalı değil. Köşelerin birleştiğini kontrol et.",
+ "This would remove the whole body.": "Bu, tüm gövdeyi kaldırırdı.",
+ "The shape crosses the axis. Draw it on one side of the axis.": "Şekil ekseni kesiyor. Eksenin tek tarafına çiz.",
+ "This STEP file can't be read or has no solid parts.": "Bu STEP dosyası okunamıyor veya katı parça içermiyor.",
+ "This step didn't work. Try other values.": "Bu adım olmadı. Başka değerler dene.",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "Bu parçanın içi bu şekilde boşaltılamaz. Daha ince bir duvar dene ya da metin ve küçük ayrıntılar eklemeden önce boşalt."
 }

@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "Je telefoonstandaard is klaar!",
  "Your wall hook is ready!": "Je wandhaak is klaar!",
  "Z": "Z",
- "≈ %lld min": "≈ %lld min"
+ "≈ %lld min": "≈ %lld min",
+ "This is too big for the edge. Try a smaller value.": "Dit is te groot voor de rand. Probeer een kleinere waarde.",
+ "This shape can't be tapered this much. Try a smaller angle.": "Deze vorm kan niet zo sterk taps lopen. Probeer een kleinere hoek.",
+ "The shape isn't closed. Check that its corners meet.": "De vorm is niet gesloten. Controleer of de hoeken elkaar raken.",
+ "This would remove the whole body.": "Dit zou het hele lichaam verwijderen.",
+ "The shape crosses the axis. Draw it on one side of the axis.": "De vorm kruist de as. Teken hem aan één kant van de as.",
+ "This STEP file can't be read or has no solid parts.": "Dit STEP-bestand is niet leesbaar of bevat geen vaste delen.",
+ "This step didn't work. Try other values.": "Deze stap is niet gelukt. Probeer andere waarden.",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "Dit onderdeel kan zo niet worden uitgehold. Probeer een dunnere wand, of hol het uit voordat je tekst en kleine details toevoegt."
 }

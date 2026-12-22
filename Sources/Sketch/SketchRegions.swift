@@ -125,7 +125,7 @@ enum SketchRegions {
         }
         var edges: [Edge] = []
         for (i, piece) in curves.enumerated() {
-            let ts = Array(Set(cuts[i].map { ($0 * 1e9).rounded() / 1e9 })).sorted()
+            let ts = Array(Set(cuts[i].map { ($0 * 1e12).rounded() / 1e12 })).sorted()
             var params = ts
             if piece.closed {
                 // A full circle needs at least two vertices to form a loop.
@@ -206,11 +206,17 @@ enum SketchRegions {
 
         var holes = [[Loop]](repeating: [], count: outers.count)
         for island in islands {
-            guard let probe = island.polygon.first else { continue }
+            // A few points spread along the island: a single one may be the corner where it touches the outline.
+            let n = island.polygon.count
+            guard n > 0 else { continue }
+            let probes = Swift.stride(from: 0, to: n, by: max(1, n / 9)).map { i in
+                (island.polygon[i] + island.polygon[(i + 1) % n]) * 0.5
+            }
             // The smallest outline around the island. Faces of the island itself are never larger than it.
             var best: Int? = nil
             for (i, o) in outers.enumerated() where o.area > -island.area + 1e-9 {
-                if Polygon.contains(o.polygon, probe), best == nil || o.area < outers[best!].area { best = i }
+                let inside = probes.filter { Polygon.contains(o.polygon, $0) }.count
+                if inside * 2 > probes.count, best == nil || o.area < outers[best!].area { best = i }
             }
             if let b = best { holes[b].append(island) }
         }

@@ -13,8 +13,12 @@ struct BuiltBody: Identifiable {
     let edgeFaces: [Int: [Int]]
     let isValid: Bool
 
-    func face(_ i: Int) -> FaceInfo? { faces.first { $0.index == i } }
-    func edge(_ i: Int) -> EdgeInfo? { edges.first { $0.index == i } }
+    func face(_ i: Int) -> FaceInfo? {
+        i >= 1 && i <= faces.count && faces[i - 1].index == i ? faces[i - 1] : faces.first { $0.index == i }
+    }
+    func edge(_ i: Int) -> EdgeInfo? {
+        i >= 1 && i <= edges.count && edges[i - 1].index == i ? edges[i - 1] : edges.first { $0.index == i }
+    }
 
     func faceRef(_ i: Int) -> FaceRef? { face(i).map { FaceRef(body: id, info: $0) } }
 
@@ -53,7 +57,9 @@ struct BuildOutput {
 /// request's completion is called; superseded ones are dropped (the editor ignores stale results anyway).
 /// Nothing here ever runs on the main thread.
 final class BuildWorker: @unchecked Sendable {
-    let queue = DispatchQueue(label: "com.yvesf.formwerk.build", qos: .userInitiated)
+    /// One queue for all open designs: with two windows, OCCT (its STEP code has global state) must not run twice at once.
+    private static let sharedQueue = DispatchQueue(label: "com.yvesf.formwerk.build", qos: .userInitiated)
+    let queue = BuildWorker.sharedQueue
     private let builder = ModelBuilder()
     private var bodyCache: [ObjectIdentifier: (shape: Shape, body: BuiltBody)] = [:]
     private var sketchCache: [UUID: (plane: Plane, regions: [SketchRegion], built: BuiltSketch)] = [:]

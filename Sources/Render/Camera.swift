@@ -37,6 +37,8 @@ struct Camera: Equatable {
     func projectionMatrix(aspect: Double) -> simd_double4x4 {
         let near = max(distance * 0.02, 0.05), far = distance * 30 + 1000
         if orthographic {
+            // Without perspective the eye has no real place: parts behind it must stay visible when zoomed in.
+            let near = -far
             let h = distance * tan(fovY / 2), w = h * aspect
             return simd_double4x4(rows: [
                 SIMD4(1 / w, 0, 0, 0),
@@ -74,7 +76,8 @@ struct Camera: Equatable {
         let aspect = Double(size.width / max(size.height, 1))
         let h = tan(fovY / 2), w = h * aspect
         if orthographic {
-            let o = eye + right * (nx * w * distance) + up * (ny * h * distance)
+            // Start as far back as the projection reaches, so nothing in front of the eye is missed.
+            let o = eye - forward * (distance * 30 + 1000) + right * (nx * w * distance) + up * (ny * h * distance)
             return (o, forward)
         }
         let d = (forward + right * (nx * w) + up * (ny * h)).normalized

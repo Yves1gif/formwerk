@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "手機架完成了！",
  "Your wall hook is ready!": "壁掛掛鉤完成了！",
  "Z": "Z",
- "≈ %lld min": "約 %lld 分鐘"
+ "≈ %lld min": "約 %lld 分鐘",
+ "This is too big for the edge. Try a smaller value.": "對這條邊來說太大了。請試試較小的數值。",
+ "This shape can't be tapered this much. Try a smaller angle.": "這個形狀無法收得這麼斜。請試試較小的角度。",
+ "The shape isn't closed. Check that its corners meet.": "形狀沒有閉合。請檢查各個角是否相接。",
+ "This would remove the whole body.": "這樣會移除整個實體。",
+ "The shape crosses the axis. Draw it on one side of the axis.": "形狀跨過了軸線。請把它畫在軸線的一側。",
+ "This STEP file can't be read or has no solid parts.": "無法讀取此 STEP 檔案，或其中沒有實體。",
+ "This step didn't work. Try other values.": "此步驟沒有成功。請試試其他數值。",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "這個零件無法這樣抽殼。請試試更薄的壁厚，或在加入文字和小細節之前先抽殼。"
 }

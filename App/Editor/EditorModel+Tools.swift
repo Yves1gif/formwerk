@@ -5,7 +5,12 @@ extension EditorModel {
     // MARK: - Opening tools
 
     func start(_ kind: ToolKind) {
-        if sketch != nil { finishSketch() }
+        if sketch != nil {
+            // The finished sketch reaches `design` and `output` only after the next build: start the tool then.
+            pendingTool = kind
+            finishSketch()
+            return
+        }
         measurement = nil
         let d = design
         switch kind {
@@ -224,8 +229,9 @@ extension EditorModel {
     }
 
     func toolChanged(_ old: ToolSession?) {
-        let featureChanged = old?.feature != tool?.feature || (old == nil) != (tool == nil)
-        if featureChanged && (tool?.kind != .measure && old?.kind != .measure || tool == nil) {
+        // Measure shows nothing of its own, so switching between it and another tool changes the preview too.
+        func preview(_ t: ToolSession?) -> Feature? { t?.kind == .measure ? nil : t?.feature }
+        if preview(old) != preview(tool) {
             rebuild()
         } else {
             refreshScene()
@@ -242,6 +248,10 @@ extension EditorModel {
             if let built = output.sketches[id], !built.regions.isEmpty {
                 selection = [.region(sketch: id, index: 0)]
             }
+        }
+        if let kind = pendingTool, sketch == nil {
+            pendingTool = nil
+            start(kind)
         }
     }
 

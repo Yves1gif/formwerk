@@ -53,6 +53,13 @@ final class EditorModel: ObservableObject {
     var dragState: DragState?
     /// After finishing a new sketch, its biggest region gets selected so "Extrude" is one tap away.
     var pendingRegionSelection: UUID?
+    /// A tool picked while a sketch was open: it starts once the finished sketch is built.
+    var pendingTool: ToolKind?
+    /// A dimension value typed but not confirmed with Return yet.
+    var dimensionDraft: (id: Int, value: Double)?
+    /// Print check: results of an older check (or one whose sheet is closed) are ignored.
+    var printCheckSerial = 0
+    var recheckPrintAfterBuild = false
 
     init(document: FormwerkDocument?) {
         self.document = document
@@ -98,7 +105,7 @@ final class EditorModel: ObservableObject {
     /// The design shown right now: the document plus the tool's preview feature.
     var effectiveDesign: Design {
         var d = design
-        if let t = tool {
+        if let t = tool, t.kind != .measure {
             if let editing = t.editing, let i = d.index(of: editing) {
                 var f = t.feature
                 f.id = editing
@@ -129,6 +136,7 @@ final class EditorModel: ObservableObject {
             self.refreshScene()
             if fit { self.fitView(animated: false) }
             self.updateToolStatus()
+            if self.recheckPrintAfterBuild { self.recheckPrintAfterBuild = false; self.runPrintCheck() }
         }
     }
 

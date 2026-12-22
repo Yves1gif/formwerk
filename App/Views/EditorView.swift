@@ -1,5 +1,8 @@
 import simd
 import MetalKit
+#if os(iOS)
+import QuickLook
+#endif
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -23,7 +26,7 @@ struct EditorView: View {
     @AppStorage("smallPhoneNoticeSeen") private var smallPhoneNoticeSeen = false
     @AppStorage("tutorialDone") private var tutorialDone = false
     #if os(iOS)
-    @State private var arFile: ExportedFile?
+    @State private var arFile: URL?
     @State private var showInputSettings = false
     @State private var showAbout = false
     #endif
@@ -135,7 +138,7 @@ struct EditorView: View {
                     .toolbar { Button("Done") { showInputSettings = false } }
             }
         }
-        .fullScreenCover(item: $arFile) { f in ARQuickLookView(url: f.url).ignoresSafeArea() }
+        .quickLookPreview($arFile)  // the system's own viewer: AR, object view and a Done button
         #endif
         .fileImporter(isPresented: $showImport, allowedContentTypes: UTType.importableFiles) { result in
             if case .success(let url) = result { model.importFile(url) }
@@ -289,7 +292,7 @@ struct EditorView: View {
                 Button("Pencil, Mouse & Keyboard", systemImage: "applepencil") { showInputSettings = true }
                 Divider()
                 Button {
-                    model.makeUSDZ { url in if let url { arFile = ExportedFile(url: url, format: .usdz) } }
+                    model.makeUSDZ { url in arFile = url }
                 } label: {
                     Label("View in AR", systemImage: "arkit")
                 }

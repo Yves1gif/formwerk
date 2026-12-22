@@ -242,6 +242,8 @@ struct DimensionLabelView: View {
     @ObservedObject var model: EditorModel
     let label: EditorModel.DimensionLabel
     @State private var text = ""
+    /// The number shown when typing began: only a changed text counts as input.
+    @State private var original = ""
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -255,8 +257,14 @@ struct DimensionLabelView: View {
                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Theme.blue, lineWidth: 2))
                 .focused($focused)
                 .onAppear {
-                    text = Format.number(label.isAngle ? label.value : label.value / model.design.unit.millimetres, digits: 3)
+                    original = Format.number(label.isAngle ? label.value : label.value / model.design.unit.millimetres, digits: 3)
+                    text = original
                     DispatchQueue.main.async { focused = true }
+                }
+                .onChange(of: focused) { _, f in if f { NumberEntry.selectAll() } }
+                // A tap elsewhere (Done, the drawing, another tool) takes the typed number too.
+                .onChange(of: text) { _, t in
+                    model.dimensionDraft = t == original ? nil : parsed(t).map { (label.id, $0) }
                 }
                 .onSubmit(commit)
                 #if os(iOS)
@@ -270,7 +278,7 @@ struct DimensionLabelView: View {
                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(label.conflict ? Theme.problem : Color.primary.opacity(0.25)))
                 .foregroundStyle(label.conflict ? Theme.problem : Color.primary)
                 .contentShape(Rectangle())
-                .onTapGesture { model.sketch?.editingDimension = label.id }
+                .onTapGesture { model.editDimension(label.id) }
                 .contextMenu {
                     Button("Delete", systemImage: "trash", role: .destructive) {
                         model.sketch?.selected = [.constraint(label.id)]
@@ -280,14 +288,17 @@ struct DimensionLabelView: View {
         }
     }
 
+    private func parsed(_ t: String) -> Double? {
+        label.isAngle ? Expression.parseAngle(t) : Expression.parseLength(t, defaultUnit: model.design.unit)
+    }
+
     private func commit() {
-        let v = label.isAngle ? Expression.parseAngle(text).map { $0 } : Expression.parseLength(text, defaultUnit: model.design.unit)
-        guard let v else { model.sketch?.editingDimension = nil; return }
-        if label.isAngle {
-            model.setDimension(label.id, value: v)
-        } else {
-            model.setDimension(label.id, value: v)
+        guard text != original, let v = parsed(text) else {
+            model.dimensionDraft = nil
+            model.sketch?.editingDimension = nil
+            return
         }
+        model.setDimension(label.id, value: v)
     }
 }
 

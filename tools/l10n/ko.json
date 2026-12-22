@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "휴대폰 거치대가 완성되었어요!",
  "Your wall hook is ready!": "벽걸이 후크가 완성되었어요!",
  "Z": "Z",
- "≈ %lld min": "약 %lld분"
+ "≈ %lld min": "약 %lld분",
+ "This is too big for the edge. Try a smaller value.": "이 모서리에는 너무 큽니다. 더 작은 값을 써 보세요.",
+ "This shape can't be tapered this much. Try a smaller angle.": "이 모양은 이만큼 기울일 수 없습니다. 더 작은 각도를 써 보세요.",
+ "The shape isn't closed. Check that its corners meet.": "모양이 닫혀 있지 않습니다. 모서리가 서로 만나는지 확인하세요.",
+ "This would remove the whole body.": "바디 전체가 사라집니다.",
+ "The shape crosses the axis. Draw it on one side of the axis.": "모양이 축을 가로지릅니다. 축의 한쪽에 그려 주세요.",
+ "This STEP file can't be read or has no solid parts.": "이 STEP 파일은 읽을 수 없거나 솔리드가 없습니다.",
+ "This step didn't work. Try other values.": "이 단계가 실패했습니다. 다른 값을 써 보세요.",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "이 부품은 이렇게 속을 비울 수 없습니다. 벽을 더 얇게 하거나, 텍스트와 작은 세부를 추가하기 전에 속을 비우세요."
 }

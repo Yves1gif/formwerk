@@ -1,0 +1,107 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk saves the pictures you make of your designs to your photo library."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk sichert die Bilder deiner Entwürfe in deiner Fotomediathek."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk enregistre les images de tes créations dans ta photothèque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk salva le immagini dei tuoi progetti nella tua libreria foto."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk guarda las imágenes de tus diseños en tu fototeca."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Formwerk salva as imagens dos seus projetos na sua fototeca."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk bewaart de afbeeldingen van je ontwerpen in je fotobibliotheek."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk, tasarımlarının resimlerini fotoğraf arşivine kaydeder."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk zapisuje obrazy Twoich projektów w bibliotece zdjęć."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerkは、デザインの画像を写真ライブラリに保存します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk는 디자인 이미지를 사진 보관함에 저장합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk 会将你设计的图片存储到照片图库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk 會將你設計的圖片儲存到照片圖庫。"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk आपके डिज़ाइन की तस्वीरें आपकी फ़ोटो लाइब्रेरी में सहेजता है।"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ Formwerk صور تصاميمك في مكتبة صورك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formwerk menyimpan gambar desain Anda ke perpustakaan foto Anda."
+          }
+        }
+      }
+    }
+  }
+}

@@ -67,7 +67,7 @@ extension EditorModel {
             }
         }
         var best: (score: Double, n: Vec3)? = nil
-        let limit = sin(45.0 * .pi / 180)
+        let limit = sin(45.5 * .pi / 180)  // exactly 45° prints fine; don't let rounding flag it
         for n in candidates {
             let (axis, angle) = Self.rotationToDown(n)
             let k = axis.normalized, c = cos(angle), s = sin(angle)
@@ -100,7 +100,7 @@ extension EditorModel {
         }
         var d = design
         d.features.append(Feature(name: d.nextName(for: .transform), operation: .transform(t)))
+        recheckPrintAfterBuild = true
         commit(d, action: String(localized: "Auto-orient"))
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.runPrintCheck() }
     }
 }

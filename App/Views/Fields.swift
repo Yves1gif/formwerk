@@ -34,12 +34,22 @@ struct LengthField: View {
         }
         .onAppear { text = display(value) }
         .onChange(of: value) { _, v in if !focused { text = display(v) } }
-        .onChange(of: focused) { _, f in if !f { commit() } }
+        .onChange(of: text) { _, t in commitWhileTyping(t) }
+        .onChange(of: focused) { _, f in if f { NumberEntry.selectAll() } else { commit() } }
+    }
+
+    /// A tap on Done or on the 3D view doesn't end editing on iPad, so a readable number counts at once.
+    /// The text itself stays as typed; Return or leaving the field tidies it up.
+    private func commitWhileTyping(_ t: String) {
+        guard focused, t != display(value), let v = Expression.parseLength(t, defaultUnit: unit), range.contains(v),
+              abs(v - value) > 1e-9 else { return }
+        value = v
     }
 
     private func display(_ mm: Double) -> String { "\(Format.number(mm / unit.millimetres, digits: 3)) \(unit.symbol)" }
 
     private func commit() {
+        guard text != display(value) else { return }  // untouched: don't replace the exact value with its rounded text
         if let v = Expression.parseLength(text, defaultUnit: unit) {
             set(v)
         } else {
@@ -52,6 +62,18 @@ struct LengthField: View {
         let clamped = min(max(v, range.lowerBound), range.upperBound)
         value = clamped
         text = display(clamped)
+    }
+}
+
+/// Typing into a number field replaces the old number instead of adding to it.
+enum NumberEntry {
+    @MainActor static func selectAll() {
+        #if os(iOS)
+        // The field becomes first responder within this run loop turn; select right after.
+        DispatchQueue.main.async {
+            UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+        }
+        #endif
     }
 }
 
@@ -85,10 +107,15 @@ struct AngleField: View {
         }
         .onAppear { text = Format.angle(radians) }
         .onChange(of: radians) { _, v in if !focused { text = Format.angle(v) } }
-        .onChange(of: focused) { _, f in if !f { commit() } }
+        .onChange(of: text) { _, t in
+            guard focused, t != Format.angle(radians), let r = Expression.parseAngle(t), abs(r - radians) > 1e-9 else { return }
+            radians = r
+        }
+        .onChange(of: focused) { _, f in if f { NumberEntry.selectAll() } else { commit() } }
     }
 
     private func commit() {
+        guard text != Format.angle(radians) else { return }
         if let r = Expression.parseAngle(text) {
             radians = r; text = Format.angle(r)
         } else {

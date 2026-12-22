@@ -41079,6 +41079,194 @@
         }
       }
     },
+    "The shape crosses the axis. Draw it on one side of the axis.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشكل يقطع المحور. ارسمه على جانب واحد من المحور."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Form kreuzt die Achse. Zeichne sie auf einer Seite der Achse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forma cruza el eje. Dibújala a un solo lado del eje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forme traverse l’axe. Dessine-la d’un seul côté de l’axe."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आकार अक्ष को पार करता है। इसे अक्ष के एक तरफ़ बनाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bentuknya memotong sumbu. Gambar di satu sisi sumbu saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forma attraversa l’asse. Disegnala su un solo lato dell’asse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形が軸をまたいでいます。軸の片側に描いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모양이 축을 가로지릅니다. 축의 한쪽에 그려 주세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vorm kruist de as. Teken hem aan één kant van de as."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kształt przecina oś. Narysuj go po jednej stronie osi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A forma cruza o eixo. Desenhe-a de um lado só do eixo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şekil ekseni kesiyor. Eksenin tek tarafına çiz."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形状跨过了轴线。请把它画在轴线的一侧。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形狀跨過了軸線。請把它畫在軸線的一側。"
+          }
+        }
+      }
+    },
+    "The shape isn't closed. Check that its corners meet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشكل غير مغلق. تأكد من أن زواياه متصلة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Form ist nicht geschlossen. Prüfe, ob sich die Ecken berühren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forma no está cerrada. Comprueba que sus esquinas se tocan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forme n’est pas fermée. Vérifie que ses coins se touchent."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आकार बंद नहीं है। देखें कि इसके कोने मिलते हैं या नहीं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bentuknya belum tertutup. Periksa apakah sudut-sudutnya bertemu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forma non è chiusa. Controlla che gli angoli si tocchino."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形が閉じていません。角がつながっているか確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모양이 닫혀 있지 않습니다. 모서리가 서로 만나는지 확인하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vorm is niet gesloten. Controleer of de hoeken elkaar raken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kształt nie jest zamknięty. Sprawdź, czy rogi się stykają."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A forma não está fechada. Verifique se os cantos se encontram."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şekil kapalı değil. Köşelerin birleştiğini kontrol et."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形状没有闭合。请检查各个角是否相接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形狀沒有閉合。請檢查各個角是否相接。"
+          }
+        }
+      }
+    },
     "The shape must start where the path starts. Draw it on a plane that the path passes through, not along.": {
       "localizations": {
         "ar": {
@@ -42113,6 +42301,100 @@
         }
       }
     },
+    "This STEP file can't be read or has no solid parts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة ملف STEP هذا أو أنه لا يحتوي على أجسام صلبة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese STEP-Datei ist nicht lesbar oder enthält keine festen Teile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo STEP no se puede leer o no contiene sólidos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier STEP est illisible ou ne contient aucun solide."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह STEP फ़ाइल पढ़ी नहीं जा सकती या इसमें कोई सॉलिड नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File STEP ini tidak bisa dibaca atau tidak berisi benda padat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file STEP non è leggibile o non contiene solidi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このSTEPファイルは読み込めないか、ソリッドがありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 STEP 파일은 읽을 수 없거나 솔리드가 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit STEP-bestand is niet leesbaar of bevat geen vaste delen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tego pliku STEP nie da się odczytać lub nie zawiera brył."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo STEP não pode ser lido ou não tem sólidos."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu STEP dosyası okunamıyor veya katı parça içermiyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取此 STEP 文件，或其中没有实体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取此 STEP 檔案，或其中沒有實體。"
+          }
+        }
+      }
+    },
     "This body has gaps or open faces. Slicers may fill it wrongly.": {
       "localizations": {
         "ar": {
@@ -42485,6 +42767,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前已是最佳方向。"
+          }
+        }
+      }
+    },
+    "This is too big for the edge. Try a smaller value.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا أكبر من أن يناسب الحافة. جرّب قيمة أصغر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist zu gross für die Kante. Versuche einen kleineren Wert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es demasiado grande para la arista. Prueba un valor menor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est trop grand pour cette arête. Essaie une valeur plus petite."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह किनारे के लिए बहुत बड़ा है। छोटा मान आज़माएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini terlalu besar untuk tepinya. Coba nilai yang lebih kecil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È troppo grande per lo spigolo. Prova un valore più piccolo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この辺には大きすぎます。小さい値にしてみてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 모서리에는 너무 큽니다. 더 작은 값을 써 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is te groot voor de rand. Probeer een kleinere waarde."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To za dużo dla tej krawędzi. Spróbuj mniejszej wartości."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É grande demais para a aresta. Tente um valor menor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, kenar için çok büyük. Daha küçük bir değer dene."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对这条边来说太大了。请试试较小的数值。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對這條邊來說太大了。請試試較小的數值。"
           }
         }
       }
@@ -42865,6 +43241,194 @@
         }
       }
     },
+    "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تفريغ هذه القطعة بهذه الطريقة. جرّب جدارًا أرق، أو فرّغها قبل إضافة النص والتفاصيل الصغيرة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So lässt sich dieses Teil nicht aushöhlen. Versuche eine dünnere Wand oder höhle es aus, bevor du Text und kleine Details hinzufügst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta pieza no se puede vaciar así. Prueba una pared más fina o vacíala antes de añadir texto y detalles pequeños."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette pièce ne peut pas être évidée ainsi. Essaie une paroi plus fine, ou évide-la avant d’ajouter du texte et de petits détails."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह पार्ट इस तरह खोखला नहीं किया जा सकता। पतली दीवार आज़माएँ, या टेक्स्ट और छोटे विवरण जोड़ने से पहले इसे खोखला करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagian ini tidak bisa dilubangi seperti ini. Coba dinding yang lebih tipis, atau lubangi sebelum menambahkan teks dan detail kecil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo pezzo non può essere svuotato così. Prova una parete più sottile o svuotalo prima di aggiungere testo e piccoli dettagli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパーツはこのままでは中空にできません。壁を薄くするか、文字や細かい部分を加える前に中空にしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 부품은 이렇게 속을 비울 수 없습니다. 벽을 더 얇게 하거나, 텍스트와 작은 세부를 추가하기 전에 속을 비우세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit onderdeel kan zo niet worden uitgehold. Probeer een dunnere wand, of hol het uit voordat je tekst en kleine details toevoegt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tej części nie da się tak wydrążyć. Spróbuj cieńszej ścianki albo wydrąż ją przed dodaniem tekstu i drobnych detali."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta peça não pode ser esvaziada assim. Tente uma parede mais fina ou esvazie-a antes de adicionar texto e pequenos detalhes."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu parçanın içi bu şekilde boşaltılamaz. Daha ince bir duvar dene ya da metin ve küçük ayrıntılar eklemeden önce boşalt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个零件无法这样抽壳。请试试更薄的壁厚，或在添加文字和小细节之前先抽壳。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個零件無法這樣抽殼。請試試更薄的壁厚，或在加入文字和小細節之前先抽殼。"
+          }
+        }
+      }
+    },
+    "This shape can't be tapered this much. Try a smaller angle.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تضييق هذا الشكل إلى هذا الحد. جرّب زاوية أصغر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Form lässt sich nicht so stark verjüngen. Versuche einen kleineren Winkel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta forma no puede estrecharse tanto. Prueba un ángulo menor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette forme ne peut pas être autant effilée. Essaie un angle plus petit."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आकार इतना पतला नहीं किया जा सकता। छोटा कोण आज़माएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bentuk ini tidak bisa dimiringkan sebanyak ini. Coba sudut yang lebih kecil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa forma non può essere rastremata così tanto. Prova un angolo più piccolo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この形はここまで傾けられません。小さい角度にしてみてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 모양은 이만큼 기울일 수 없습니다. 더 작은 각도를 써 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze vorm kan niet zo sterk taps lopen. Probeer een kleinere hoek."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tego kształtu nie da się tak mocno zwęzić. Spróbuj mniejszego kąta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta forma não pode ser afunilada tanto assim. Tente um ângulo menor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu şekil bu kadar daraltılamaz. Daha küçük bir açı dene."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个形状无法收得这么斜。请试试较小的角度。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個形狀無法收得這麼斜。請試試較小的角度。"
+          }
+        }
+      }
+    },
     "This shape can't follow this path. Try gentler bends or a smaller shape.": {
       "localizations": {
         "ar": {
@@ -42955,6 +43519,194 @@
           "stringUnit": {
             "state": "translated",
             "value": "此形狀無法沿這條路徑走。請試試更平緩的彎或更小的形狀。"
+          }
+        }
+      }
+    },
+    "This step didn't work. Try other values.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تنجح هذه الخطوة. جرّب قيمًا أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Schritt hat nicht geklappt. Versuche andere Werte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paso no ha funcionado. Prueba otros valores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette étape n’a pas fonctionné. Essaie d’autres valeurs."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह चरण काम नहीं किया। दूसरे मान आज़माएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langkah ini tidak berhasil. Coba nilai lain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo passaggio non è riuscito. Prova altri valori."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この手順はうまくいきませんでした。別の値を試してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 단계가 실패했습니다. 다른 값을 써 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze stap is niet gelukt. Probeer andere waarden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten krok się nie udał. Spróbuj innych wartości."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta etapa não funcionou. Tente outros valores."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adım olmadı. Başka değerler dene."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此步骤没有成功。请试试其他数值。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此步驟沒有成功。請試試其他數值。"
+          }
+        }
+      }
+    },
+    "This would remove the whole body.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيؤدي هذا إلى إزالة الجسم بالكامل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das würde den ganzen Körper entfernen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto eliminaría todo el cuerpo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela supprimerait tout le corps."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इससे पूरी बॉडी हट जाएगी।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini akan menghapus seluruh bodi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo eliminerebbe l’intero corpo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボディ全体がなくなってしまいます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바디 전체가 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit zou het hele lichaam verwijderen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To usunęłoby całą bryłę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso removeria o corpo inteiro."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, tüm gövdeyi kaldırırdı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这样会移除整个实体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這樣會移除整個實體。"
           }
         }
       }

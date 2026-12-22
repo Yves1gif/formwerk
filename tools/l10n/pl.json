@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "Twoja podstawka pod telefon jest gotowa!",
  "Your wall hook is ready!": "Twój wieszak ścienny jest gotowy!",
  "Z": "Z",
- "≈ %lld min": "≈ %lld min"
+ "≈ %lld min": "≈ %lld min",
+ "This is too big for the edge. Try a smaller value.": "To za dużo dla tej krawędzi. Spróbuj mniejszej wartości.",
+ "This shape can't be tapered this much. Try a smaller angle.": "Tego kształtu nie da się tak mocno zwęzić. Spróbuj mniejszego kąta.",
+ "The shape isn't closed. Check that its corners meet.": "Kształt nie jest zamknięty. Sprawdź, czy rogi się stykają.",
+ "This would remove the whole body.": "To usunęłoby całą bryłę.",
+ "The shape crosses the axis. Draw it on one side of the axis.": "Kształt przecina oś. Narysuj go po jednej stronie osi.",
+ "This STEP file can't be read or has no solid parts.": "Tego pliku STEP nie da się odczytać lub nie zawiera brył.",
+ "This step didn't work. Try other values.": "Ten krok się nie udał. Spróbuj innych wartości.",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "Tej części nie da się tak wydrążyć. Spróbuj cieńszej ścianki albo wydrąż ją przed dodaniem tekstu i drobnych detali."
 }

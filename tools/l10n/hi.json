@@ -512,5 +512,13 @@
  "Your phone stand is ready!": "आपका फ़ोन स्टैंड तैयार है!",
  "Your wall hook is ready!": "आपका दीवार का हुक तैयार है!",
  "Z": "Z",
- "≈ %lld min": "≈ %lld मिनट"
+ "≈ %lld min": "≈ %lld मिनट",
+ "This is too big for the edge. Try a smaller value.": "यह किनारे के लिए बहुत बड़ा है। छोटा मान आज़माएँ।",
+ "This shape can't be tapered this much. Try a smaller angle.": "यह आकार इतना पतला नहीं किया जा सकता। छोटा कोण आज़माएँ।",
+ "The shape isn't closed. Check that its corners meet.": "आकार बंद नहीं है। देखें कि इसके कोने मिलते हैं या नहीं।",
+ "This would remove the whole body.": "इससे पूरी बॉडी हट जाएगी।",
+ "The shape crosses the axis. Draw it on one side of the axis.": "आकार अक्ष को पार करता है। इसे अक्ष के एक तरफ़ बनाएँ।",
+ "This STEP file can't be read or has no solid parts.": "यह STEP फ़ाइल पढ़ी नहीं जा सकती या इसमें कोई सॉलिड नहीं है।",
+ "This step didn't work. Try other values.": "यह चरण काम नहीं किया। दूसरे मान आज़माएँ।",
+ "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.": "यह पार्ट इस तरह खोखला नहीं किया जा सकता। पतली दीवार आज़माएँ, या टेक्स्ट और छोटे विवरण जोड़ने से पहले इसे खोखला करें।"
 }

@@ -253,6 +253,8 @@ private struct ThreeMFLoader {
     let maxTriangles: Int
     private var models: [String: ThreeMFModel] = [:]
     private var mesh = ImportedMesh()
+    /// Objects placed so far, parts of parts included.
+    private var visits = 0
 
     init(zip: ZipReader, maxTriangles: Int) {
         self.zip = zip
@@ -280,7 +282,7 @@ private struct ThreeMFLoader {
 
     /// The main model file: named by the package's relationships, normally `3D/3dmodel.model`.
     private func rootModelPath() -> String? {
-        if let rels = zip.file("_rels/.rels"), let target = RelsParser.modelTarget(in: rels), zip.has(target) {
+        if (zip.uncompressedSize("_rels/.rels") ?? .max) <= 1 << 20, let rels = zip.file("_rels/.rels"), let target = RelsParser.modelTarget(in: rels), zip.has(target) {
             return target
         }
         if zip.has("3D/3dmodel.model") { return "3D/3dmodel.model" }
@@ -301,7 +303,8 @@ private struct ThreeMFLoader {
     }
 
     private mutating func append(_ id: String, in path: String, transform: MeshTransform, depth: Int) throws {
-        guard depth < 16 else { throw MeshImportError.unreadable }
+        visits += 1
+        guard depth < 16, visits < 20_000 else { throw MeshImportError.unreadable }  // nested parts can multiply
         let file = try model(at: path)
         guard let object = file.objects[id], !object.skipped else { return }
         if !object.indices.isEmpty {

@@ -70,7 +70,10 @@ final class ModelBuilder {
             let f = features[i]
             if !f.suppressed {
                 do {
-                    try apply(f, to: &state, design: design)
+                    // A step that fails halfway must not leave half of its changes behind.
+                    var next = state
+                    try apply(f, to: &next, design: design)
+                    state = next
                     if state.statuses[f.id] == nil { state.statuses[f.id] = .ok }
                 } catch {
                     state.statuses[f.id] = .error(error.localizedDescription)
@@ -141,9 +144,13 @@ final class ModelBuilder {
 
         case .shell(let sh):
             guard let body = s.body(sh.body) else { throw KernelError(message: Msg.bodyMissing) }
-            var faces: [Int] = []
-            for r in sh.openFaces { faces.append(try resolveFace(r, in: body.shape).0) }
+            var faces: [Int] = [], warned = false
+            for r in sh.openFaces {
+                let (idx, warn) = try resolveFace(r, in: body.shape)
+                faces.append(idx); warned = warned || warn
+            }
             s.replace(sh.body, with: try Kernel.shell(body.shape, openFaces: faces, thickness: sh.thickness))
+            if warned { s.statuses[f.id] = .warning(Msg.referenceMoved) }
 
         case .boolean(let b):
             guard var result = s.body(b.target)?.shape else { throw KernelError(message: Msg.bodyMissing) }
@@ -657,5 +664,34 @@ enum Msg {
     static var loftNeedsTwo: String { String(localized: "Tap a second shape on another plane.") }
     static var loftSamePlane: String { String(localized: "Each shape needs its own plane. Draw the next shape in a sketch with an offset.") }
     static var loftFailed: String { String(localized: "These shapes can't be blended. Try shapes that are more alike, or straight sides.") }
+    static var tooBigForEdge: String { String(localized: "This is too big for the edge. Try a smaller value.") }
+    static var cantHollow: String { String(localized: "This part can't be hollowed like this. Try a thinner wall, or hollow it before adding text and small details.") }
+    static var tooMuchTaper: String { String(localized: "This shape can't be tapered this much. Try a smaller angle.") }
+    static var notClosed: String { String(localized: "The shape isn't closed. Check that its corners meet.") }
+    static var nothingLeft: String { String(localized: "This would remove the whole body.") }
+    static var crossesAxis: String { String(localized: "The shape crosses the axis. Draw it on one side of the axis.") }
+    static var unreadableSTEP: String { String(localized: "This STEP file can't be read or has no solid parts.") }
+    static var stepFailed: String { String(localized: "This step didn't work. Try other values.") }
+
+    /// The kernel speaks short technical English; people get a sentence in their language that says what to do.
+    static func kernel(_ raw: String) -> String {
+        switch raw {
+        case "fillet too large for this edge", "chamfer too large for this edge": tooBigForEdge
+        case "hollow failed": cantHollow
+        case "this shape can't be tapered this much", "taper angle is too steep": tooMuchTaper
+        case "loop is not closed", "could not make face", "no loops", "empty profile", "invalid arc", "zero-length line": notClosed
+        case "nothing left": nothingLeft
+        case "shape crosses the axis": crossesAxis
+        case "only flat faces can be pushed or pulled": needsFlatFace
+        case "face not found": faceMissing
+        case "split failed": splitMissed
+        case "sweep failed": sweepFailed
+        case "path is not connected": pathBroken
+        case "loft failed": loftFailed
+        case "loft needs two shapes": loftNeedsTwo
+        case "not a readable STEP file", "the file has no solids": unreadableSTEP
+        default: stepFailed
+        }
+    }
     static var loftHolesIgnored: String { String(localized: "Only the outlines were blended. Holes inside the shapes were left out.") }
 }

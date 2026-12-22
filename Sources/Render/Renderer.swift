@@ -255,6 +255,9 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         pixelScale = scale
     }
 
+    /// Jumps to the end of a running camera move (self-test: no window, so no frames).
+    func finishMotion() { advanceMotion(to: .greatestFiniteMagnitude) }
+
     // MARK: - Camera motion
 
     /// True while a camera transition, inertia or a zoom glide is running.
@@ -437,6 +440,17 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         encodeScene(enc, pick: false)
         enc.endEncoding()
         cmd.present(drawable)
+        cmd.addCompletedHandler { [weak self] done in
+            guard let error = done.error as? MTLCommandBufferError else { return }
+            print("Formwerk: GPU error \(error)")
+            // A very heavy model can overflow the tile memory: keep the depth buffer in normal memory from then on.
+            guard error.code == .memoryless else { return }
+            DispatchQueue.main.async {
+                guard let self, let view = self.view, view.depthStencilStorageMode == .memoryless else { return }
+                view.depthStencilStorageMode = .private
+                self.requestRedraw()
+            }
+        }
         cmd.commit()
         return true
     }
@@ -472,7 +486,7 @@ final class Renderer: NSObject, MTKViewDelegate, ObservableObject {
         let vp = camera.viewProjection(size: viewSize).float
         let clip = scene.clipPlane
         return GPUUniforms(viewProj: vp,
-                           cameraPos: SIMD4(camera.eye.float3, 1),
+                           cameraPos: SIMD4(camera.eye.float3, camera.orthographic ? -Float(camera.distance) : 1),
                            viewDir: SIMD4(camera.forward.float3, 0),
                            cameraRight: SIMD4(camera.right.float3, 0),
                            cameraUp: SIMD4(camera.up.float3, 0),

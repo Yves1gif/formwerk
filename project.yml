@@ -63,6 +63,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.graphics-design
         ITSAppUsesNonExemptEncryption: false
+        # "Save Image" in the share sheet of a rendered picture; without it iOS ends the app. Translations: InfoPlist.xcstrings
+        NSPhotoLibraryAddUsageDescription: "Formwerk saves the pictures you make of your designs to your photo library."
         LSSupportsOpeningDocumentsInPlace: true
         UISupportsDocumentBrowser: true
         # ProMotion: let iPhones (Duo included) render the 3D view at 120 Hz, not only iPads.

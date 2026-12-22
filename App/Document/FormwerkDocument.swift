@@ -28,6 +28,10 @@ final class FormwerkDocument: ReferenceFileDocument {
         self.design = design
     }
 
+    /// What "New Design" opens. SwiftUI may call this on a background thread (iPadOS does), so nothing in here
+    /// may need the main thread: a MainActor.assumeIsolated in this place crashed the app on every tap.
+    static func new() -> FormwerkDocument { FormwerkDocument(design: ScreenshotMode.current?.design ?? Design()) }
+
     required init(configuration: ReadConfiguration) throws {
         let wrapper = configuration.file
         guard let files = wrapper.fileWrappers, let json = files["design.json"]?.regularFileContents else {

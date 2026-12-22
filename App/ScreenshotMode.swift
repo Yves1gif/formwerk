@@ -53,7 +53,7 @@ enum ScreenshotMode: String {
     }
     #endif
 
-    @MainActor var design: Design {
+    var design: Design {
         switch self {
         case .keychain: Templates.keychain(text: "LEA")
         case .print: Templates.plantPot()

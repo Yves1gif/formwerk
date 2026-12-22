@@ -21,29 +21,3 @@ extension EditorModel {
         }
     }
 }
-
-#if os(iOS)
-import QuickLook
-
-/// AR Quick Look: place the part on your desk at real size.
-struct ARQuickLookView: UIViewControllerRepresentable {
-    let url: URL
-
-    func makeUIViewController(context: Context) -> UINavigationController {
-        let ql = QLPreviewController()
-        ql.dataSource = context.coordinator
-        return UINavigationController(rootViewController: ql)
-    }
-
-    func updateUIViewController(_ vc: UINavigationController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(url: url) }
-
-    final class Coordinator: NSObject, QLPreviewControllerDataSource {
-        let url: URL
-        init(url: URL) { self.url = url }
-        func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
-        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem { url as NSURL }
-    }
-}
-#endif

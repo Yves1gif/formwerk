@@ -6,6 +6,7 @@ extension EditorModel {
 
     /// Starts a new sketch on the selected flat face, or on the ground plane.
     func startSketch() {
+        pendingTool = nil
         tool = nil
         var ref = PlaneRef.origin(.xy, offset: 0)
         var plane = Plane.xy
@@ -88,6 +89,7 @@ extension EditorModel {
     }
 
     func finishSketch() {
+        commitDimensionDraft()  // a number typed just before "Done" counts
         guard let s = sketch else { return }
         let finalSketch = s.sketch
         var d = design
@@ -109,14 +111,28 @@ extension EditorModel {
         }
         let id = s.featureID
         sketch = nil
+        turnBack(to: s.cameraBefore)
         commit(d, action: String(localized: "Sketch"))
         if regionsExist && s.isNew { pendingRegionSelection = id }
         rebuild()
     }
 
     func cancelSketch() {
+        dimensionDraft = nil
+        let before = sketch?.cameraBefore
         sketch = nil
+        turnBack(to: before)
         rebuild()
+    }
+
+    /// Turns the view back to the angle it had before the sketch, keeping the spot and zoom of the drawing.
+    /// Straight from above, the extrude arrow would be a dot that can't be dragged.
+    private func turnBack(to before: Camera?) {
+        guard let renderer, let before else { return }
+        var cam = renderer.camera
+        cam.yaw = before.yaw
+        cam.pitch = before.pitch
+        renderer.animate(to: cam)
     }
 
     /// Called whenever the sketch session changes.
@@ -190,7 +206,10 @@ extension EditorModel {
     }
 
     func setSketchTool(_ t: SketchTool) {
+        commitDimensionDraft()
         guard var s = sketch else { return }
+        s.editingDimension = nil
+        s.dimensionPick = nil
         if t != s.tool { s.previousTool = s.tool }
         if t != .select { s.lastDrawTool = t }
         s.tool = t
@@ -347,9 +366,18 @@ extension EditorModel {
 
     func sketchTap(_ screen: CGPoint, extend: Bool, touch: ViewportTouch = .pointer) {
         guard var s = sketch else { return }
-        if s.editingDimension != nil { sketch?.editingDimension = nil; return }
-        // When only the Pencil draws, a finger never places points; it may still select.
-        if touch == .finger && PencilDrawing.isActive && s.tool != .select { return }
+        if s.editingDimension != nil {
+            if angleTap(screen) { return }
+            commitDimensionDraft()
+            sketch?.editingDimension = nil
+            return
+        }
+        // Finger taps always work, even after the Pencil was used ("Automatic" only keeps finger drags for the view).
+        // Only the explicit setting blocks them, and then it says so instead of doing nothing.
+        if touch == .finger && PencilDrawing.current == .on && s.tool != .select {
+            show(String(localized: "Only Apple Pencil draws"))
+            return
+        }
         switch s.tool {
         case .select:
             if let item = hitSketchItem(screen) {
@@ -875,8 +903,10 @@ extension EditorModel {
             switch c.kind {
             case .line:
                 let (a, b) = s.sketch.lineEnds(c)
-                s.selected = [.curve(id)]; sketch = s
+                let had = existingDimension(.length, [id], in: s.sketch) != nil
                 addDimension(.length, [id], value: (b - a).length)
+                // Tapping a second line right after this makes it an angle between the two.
+                sketch?.dimensionPick = .init(curve: id, created: had ? nil : sketch?.editingDimension)
             case .circle:
                 addDimension(.diameter, [id], value: c.radius * 2)
             case .arc:
@@ -897,17 +927,72 @@ extension EditorModel {
         }
     }
 
-    /// Adds a dimension with the current value and opens it for typing.
+    /// Second tap of "line, line → angle": the first line is still open for typing its length.
+    /// True if the tap was used up.
+    private func angleTap(_ screen: CGPoint) -> Bool {
+        guard let s = sketch, s.tool == .dimension, dimensionDraft == nil, let pick = s.dimensionPick,
+              case .curve(let id)? = hitSketchItem(screen), id != pick.curve,
+              let first = s.sketch.curve(pick.curve), let second = s.sketch.curve(id),
+              first.kind == .line, second.kind == .line else { return false }
+        let (a1, b1) = s.sketch.lineEnds(first), (a2, b2) = s.sketch.lineEnds(second)
+        let d1 = b1 - a1, d2 = b2 - a2
+        guard abs(d1.normalized.cross(d2.normalized)) > 1e-4 else { return false }  // parallel lines have no angle
+        let angle = atan2(d1.cross(d2), d1.dot(d2))
+        if let existing = existingDimension(.angle, [pick.curve, id], in: s.sketch) {
+            if let created = pick.created { changeSketch { sk in sk.constraints.removeAll { $0.id == created } } }
+            sketch?.editingDimension = existing
+        } else {
+            var newID = 0
+            changeSketch { sk in
+                if let created = pick.created { sk.constraints.removeAll { $0.id == created } }
+                newID = sk.addConstraint(.angle, [pick.curve, id], value: angle)
+            }
+            sketch?.editingDimension = newID
+        }
+        sketch?.selected = []
+        sketch?.dimensionPick = nil
+        return true
+    }
+
+    private func existingDimension(_ kind: ConstraintKind, _ refs: [Int], in sk: Sketch) -> Int? {
+        sk.constraints.first { $0.kind == kind && ($0.refs == refs || kind != .pointLineDistance && Set($0.refs) == Set(refs)) }?.id
+    }
+
+    /// Opens a dimension for typing (tap on its label).
+    func editDimension(_ id: Int) {
+        commitDimensionDraft()
+        sketch?.dimensionPick = nil
+        sketch?.editingDimension = id
+    }
+
+    /// What was typed into a dimension counts even if the next tap goes somewhere else instead of Return.
+    func commitDimensionDraft() {
+        guard let d = dimensionDraft else { return }
+        dimensionDraft = nil
+        setDimension(d.id, value: d.value)
+    }
+
+    /// Adds a dimension with the current value and opens it for typing. An existing one is opened instead:
+    /// two dimensions for the same thing would only contradict each other.
     func addDimension(_ kind: ConstraintKind, _ refs: [Int], value: Double) {
+        dimensionDraft = nil
+        if let s = sketch, let existing = existingDimension(kind, refs, in: s.sketch) {
+            sketch?.selected = []
+            sketch?.dimensionPick = nil
+            sketch?.editingDimension = existing
+            return
+        }
         var newID = 0
         changeSketch { sk in newID = sk.addConstraint(kind, refs, value: value) }
         sketch?.selected = []
+        sketch?.dimensionPick = nil
         sketch?.editingDimension = newID
     }
 
     /// Sets a dimension's value. Returns false when that would break the sketch.
     @discardableResult
     func setDimension(_ id: Int, value: Double) -> Bool {
+        dimensionDraft = nil
         guard let s = sketch, let k = s.sketch.constraint(id) else { return false }
         var v = value
         if k.kind == .angle { v = (k.value ?? 0) < 0 ? -abs(value) : abs(value) }
@@ -923,6 +1008,7 @@ extension EditorModel {
             if let i = sk.constraints.firstIndex(where: { $0.id == id }) { sk.constraints[i].value = v }
         }
         sketch?.editingDimension = nil
+        sketch?.dimensionPick = nil
         // The next rounded corner uses the radius typed last.
         if k.kind == .radius && s.tool == .fillet { sketch?.cornerRadius = v }
         return true

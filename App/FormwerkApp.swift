@@ -5,6 +5,7 @@ struct FormwerkApp: App {
     init() {
         Theme.registerFonts()
         if SelfTest.requested { MainActor.assumeIsolated { SelfTest.run() } }
+        if SelfTest.walkRequested { MainActor.assumeIsolated { SelfTest.walk() } }
         #if os(iOS)
         if ScreenshotMode.current != nil { MainActor.assumeIsolated { ScreenshotMode.presentOverLaunch() } }
         if DemoDirector.requested { MainActor.assumeIsolated { DemoDirector.launch() } }  // Demo: -formwerkDemo <chapter>
@@ -48,8 +49,11 @@ struct FormwerkApp: App {
     }
 
     private var documents: some Scene {
-        DocumentGroup(newDocument: { FormwerkDocument(design: MainActor.assumeIsolated { ScreenshotMode.current?.design } ?? Design()) }) { file in
+        DocumentGroup(newDocument: { FormwerkDocument.new() }) { file in
+            // A reload (iCloud change, Revert) can bring a new document object: start a fresh editor for it,
+            // otherwise the old one would keep editing a document that is no longer saved.
             EditorView(document: file.document)
+                .id(ObjectIdentifier(file.document))
         }
         .commands { FormwerkCommands() }
     }
@@ -73,7 +77,7 @@ enum TemplateKind: String, CaseIterable, Identifiable {
         }
     }
 
-    @MainActor func design() -> Design {
+    func design() -> Design {
         switch self {
         case .keychain: Templates.keychain()
         case .box: Templates.box()
@@ -106,7 +110,7 @@ struct FormwerkCommands: Commands {
         }
         #endif
         CommandMenu("Model") {
-            Button("New Sketch") { model?.startSketch() }.keyboardShortcut("k", modifiers: [.command, .shift])
+            Button("New Sketch") { if model?.sketch == nil { model?.startSketch() } }.keyboardShortcut("k", modifiers: [.command, .shift])
             Divider()
             Button("Extrude") { model?.start(.extrude) }.keyboardShortcut("e", modifiers: [.command, .shift])
             Button("Revolve") { model?.start(.revolve) }

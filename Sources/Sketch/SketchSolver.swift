@@ -351,10 +351,7 @@ enum SketchSolver {
                     add(k.id, vars(points: [], curves: [l1, l2])) { [unowned self] x in
                         let d1 = self.pos(l1.b, x) - self.pos(l1.a, x)
                         let d2 = self.pos(l2.b, x) - self.pos(l2.a, x)
-                        var diff = atan2(d1.cross(d2), d1.dot(d2)) - v
-                        while diff > .pi { diff -= 2 * .pi }
-                        while diff < -.pi { diff += 2 * .pi }
-                        return diff
+                        return (atan2(d1.cross(d2), d1.dot(d2)) - v).remainder(dividingBy: 2 * .pi)
                     }
                 }
             }

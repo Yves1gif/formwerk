@@ -47,6 +47,7 @@
 #include <BRepOffsetAPI_ThruSections.hxx>
 #include <BRepBuilderAPI_TransitionMode.hxx>
 #include <BRepLib.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
 #include <TopoDS_Solid.hxx>
 #include <BRepGProp.hxx>
 #include <GProp_GProps.hxx>
@@ -194,12 +195,25 @@ bool fw_shape_is_null(const FWShape *s) { return !s || s->shape.IsNull(); }
 
 // MARK: - Building
 
+/// Cut points of crossing curves are computed once per curve and can differ by a few 1e-7 mm on big sketches.
+/// OCCT joins edges only within the vertex tolerance (1e-7 by default), so allow what the region finder allows.
+static TopoDS_Edge looseEnds(const TopoDS_Edge &e) {
+  BRep_Builder b;
+  for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More(); v.Next()) b.UpdateVertex(TopoDS::Vertex(v.Current()), 2e-6);
+  return e;
+}
+
+/// True when `result` lost every solid that `before` had (a cut that removes the whole body).
+static bool nothingLeft(const TopoDS_Shape &before, const TopoDS_Shape &result) {
+  return TopExp_Explorer(before, TopAbs_SOLID).More() && !TopExp_Explorer(result, TopAbs_SOLID).More();
+}
+
 static TopoDS_Edge makeEdge(const gp_Ax3 &ax, const FWSegment &seg) {
   switch (seg.kind) {
     case FWSegArc: {
       GC_MakeArcOfCircle arc(onPlane(ax, seg.a), onPlane(ax, seg.b), onPlane(ax, seg.c));
       if (!arc.IsDone()) Standard_Failure::Raise("invalid arc");
-      return BRepBuilderAPI_MakeEdge(arc.Value()).Edge();
+      return looseEnds(BRepBuilderAPI_MakeEdge(arc.Value()).Edge());
     }
     case FWSegCircle: {
       gp_Ax2 a2(onPlane(ax, seg.a), ax.Direction(), ax.XDirection());
@@ -208,7 +222,7 @@ static TopoDS_Edge makeEdge(const gp_Ax3 &ax, const FWSegment &seg) {
     default: {
       gp_Pnt p1 = onPlane(ax, seg.a), p2 = onPlane(ax, seg.b);
       if (p1.Distance(p2) < 1e-7) Standard_Failure::Raise("zero-length line");
-      return BRepBuilderAPI_MakeEdge(p1, p2).Edge();
+      return looseEnds(BRepBuilderAPI_MakeEdge(p1, p2).Edge());
     }
   }
 }
@@ -224,7 +238,7 @@ FWShape *fw_make_face(FWPlane plane, const FWSegment *segments, const int32_t *l
     BRepBuilderAPI_MakeWire mw;
     for (int i = 0; i < loopSizes[l]; i++) mw.Add(makeEdge(ax, segments[offset + i]));
     offset += loopSizes[l];
-    if (!mw.IsDone()) { setError(err, "loop is not closed"); return nullptr; }
+    if (!mw.IsDone() || !BRep_Tool::IsClosed(mw.Wire())) { setError(err, "loop is not closed"); return nullptr; }
     wires.push_back(mw.Wire());
   }
   BRepBuilderAPI_MakeFace mf(gp_Pln(ax), wires[0], true);
@@ -321,6 +335,24 @@ FWShape *fw_extrude_draft(const FWShape *profile, FWVec3 direction, double dista
 FWShape *fw_revolve(const FWShape *profile, FWVec3 axisOrigin, FWVec3 axisDir, double angle,
                     FWError *err) {
   FW_TRY
+  // A profile on both sides of the axis would sweep through itself.
+  TopExp_Explorer face(profile->shape, TopAbs_FACE);
+  if (face.More()) {
+    BRepAdaptor_Surface plane(TopoDS::Face(face.Current()));
+    if (plane.GetType() == GeomAbs_Plane) {
+      gp_Vec side = gp_Vec(plane.Plane().Axis().Direction()).Crossed(V(axisDir).Normalized());
+      double lo = 0, hi = 0;
+      for (TopExp_Explorer ex(profile->shape, TopAbs_EDGE); ex.More(); ex.Next()) {
+        BRepAdaptor_Curve c(TopoDS::Edge(ex.Current()));
+        const double t0 = c.FirstParameter(), t1 = c.LastParameter();
+        for (int i = 0; i <= 24; i++) {
+          double d = gp_Vec(P(axisOrigin), c.Value(t0 + (t1 - t0) * i / 24)).Dot(side);
+          lo = std::min(lo, d); hi = std::max(hi, d);
+        }
+      }
+      if (lo < -1e-4 && hi > 1e-4) { setError(err, "shape crosses the axis"); return nullptr; }
+    }
+  }
   BRepPrimAPI_MakeRevol rev(profile->shape, gp_Ax1(P(axisOrigin), D(axisDir)), angle);
   if (!rev.IsDone()) { setError(err, "revolve failed"); return nullptr; }
   return wrap(fuseSolids(rev.Shape()));
@@ -520,6 +552,7 @@ FWShape *fw_boolean(const FWShape *a, const FWShape *b, int32_t op, FWError *err
     ok = c.IsDone() && !c.HasErrors(); if (ok) r = c.Shape();
   }
   if (!ok || r.IsNull()) { setError(err, "boolean failed"); return nullptr; }
+  if (nothingLeft(a->shape, r)) { setError(err, "nothing left"); return nullptr; }
   return wrap(clean(r));
   FW_CATCH(nullptr)
 }
@@ -550,26 +583,92 @@ FWShape *fw_chamfer(const FWShape *s, const int32_t *edges, int32_t count, doubl
   FW_CATCH(nullptr)
 }
 
+/// Measures the walls of a hollowed solid. With a wall thicker than the part, the inside turns inside out and
+/// OCCT still returns a "valid" solid: then its inner edges lie closer to the outside than the wall is thick.
+static bool wallsAreThick(const TopoDS_Shape &before, const TopTools_ListOfShape &open, double thickness, const TopoDS_Shape &r) {
+  Bnd_Box outer;
+  BRepBndLib::Add(before, outer, false);
+  outer.Enlarge(1e-2);
+  TopTools_IndexedMapOfShape openMap;
+  for (TopTools_ListOfShape::Iterator it(open); it.More(); it.Next()) openMap.Add(it.Value());
+  BRep_Builder builder;
+  TopoDS_Compound all, closed;
+  builder.MakeCompound(all);
+  builder.MakeCompound(closed);
+  bool hasClosed = false;
+  for (TopExp_Explorer f(before, TopAbs_FACE); f.More(); f.Next()) {
+    builder.Add(all, f.Current());
+    if (!openMap.Contains(f.Current())) { builder.Add(closed, f.Current()); hasClosed = true; }
+  }
+  if (!hasClosed) return false;
+  TopTools_IndexedMapOfShape edges;
+  TopExp::MapShapes(r, TopAbs_EDGE, edges);
+  const int step = std::max(1, edges.Extent() / 80);  // a sample is enough: an inside-out part is wrong everywhere
+  for (int i = 1; i <= edges.Extent(); i += step) {
+    const TopoDS_Edge &e = TopoDS::Edge(edges(i));
+    if (BRep_Tool::Degenerated(e)) continue;
+    BRepAdaptor_Curve c(e);
+    const gp_Pnt middle = c.Value((c.FirstParameter() + c.LastParameter()) / 2);
+    if (outer.IsOut(middle)) return false;  // hollowing never makes a part bigger
+    TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(middle).Vertex();
+    BRepExtrema_DistShapeShape toAll(v, all);
+    if (!toAll.IsDone() || toAll.Value() < 1e-3) continue;  // an edge of the outside or of the rim
+    BRepExtrema_DistShapeShape toClosed(v, closed);
+    if (toClosed.IsDone() && toClosed.Value() < thickness * 0.99 - 1e-3) return false;
+  }
+  return true;
+}
+
+/// A hollowed solid must be a real solid, and smaller than before. OCCT sometimes reports success for a
+/// damaged one (raised text, tiny details) or for an unchanged one (wall too thick), so every result is checked and repaired if possible.
+static bool hollowIsGood(const FWShape *before, const TopTools_ListOfShape &open, double thickness, TopoDS_Shape &r) {
+  auto good = [&](const TopoDS_Shape &t) {
+    if (t.IsNull() || !TopExp_Explorer(t, TopAbs_SOLID).More() || !BRepCheck_Analyzer(t).IsValid()) return false;
+    GProp_GProps a, b;
+    BRepGProp::VolumeProperties(before->shape, a);
+    BRepGProp::VolumeProperties(t, b);
+    return b.Mass() > 1e-9 && b.Mass() < a.Mass() * (1 - 1e-7) && wallsAreThick(before->shape, open, thickness, t);
+  };
+  if (good(r)) return true;
+  if (r.IsNull()) return false;
+  ShapeFix_Shape fix(r);
+  fix.Perform();
+  if (!good(fix.Shape())) return false;
+  r = fix.Shape();
+  return true;
+}
+
 FWShape *fw_shell(const FWShape *s, const int32_t *openFaces, int32_t count, double thickness,
                   FWError *err) {
   FW_TRY
-  if (count == 0) {
-    // A closed hollow body: offset inwards and cut the inside away.
-    BRepOffsetAPI_MakeOffsetShape off;
-    off.PerformByJoin(s->shape, -thickness, 1e-4);
-    if (!off.IsDone()) { setError(err, "wall too thick for this body"); return nullptr; }
-    BRepAlgoAPI_Cut cut(s->shape, off.Shape());
-    if (!cut.IsDone() || cut.HasErrors()) { setError(err, "hollow failed"); return nullptr; }
-    return wrap(cut.Shape());
-  }
   const TopTools_IndexedMapOfShape &map = s->faces();
   TopTools_ListOfShape remove;
   for (int i = 0; i < count; i++)
     if (openFaces[i] >= 1 && openFaces[i] <= map.Extent()) remove.Append(map(openFaces[i]));
-  BRepOffsetAPI_MakeThickSolid mk;
-  mk.MakeThickSolidByJoin(s->shape, remove, -thickness, 1e-4);
-  if (!mk.IsDone()) { setError(err, "wall too thick for this body"); return nullptr; }
-  return wrap(mk.Shape());
+  // Rounded inner corners first, sharp ones as the second try: each copes with shapes the other can't.
+  for (GeomAbs_JoinType join : {GeomAbs_Arc, GeomAbs_Intersection}) {
+    try {
+      TopoDS_Shape r;
+      if (count == 0) {
+        // A closed hollow body: offset inwards and cut the inside away.
+        BRepOffsetAPI_MakeOffsetShape off;
+        off.PerformByJoin(s->shape, -thickness, 1e-4, BRepOffset_Skin, false, false, join);
+        if (!off.IsDone()) continue;
+        BRepAlgoAPI_Cut cut(s->shape, off.Shape());
+        if (!cut.IsDone() || cut.HasErrors()) continue;
+        r = cut.Shape();
+      } else {
+        BRepOffsetAPI_MakeThickSolid mk;
+        mk.MakeThickSolidByJoin(s->shape, remove, -thickness, 1e-4, BRepOffset_Skin, false, false, join);
+        if (!mk.IsDone()) continue;
+        r = mk.Shape();
+      }
+      if (hollowIsGood(s, remove, thickness, r)) return wrap(r);
+    } catch (const Standard_Failure &) {
+    }
+  }
+  setError(err, "hollow failed");
+  return nullptr;
   FW_CATCH(nullptr)
 }
 
@@ -593,6 +692,7 @@ FWShape *fw_push_pull(const FWShape *s, int32_t face, double distance, FWError *
     BRepAlgoAPI_Cut op(s->shape, prism.Shape());
     if (!op.IsDone() || op.HasErrors()) { setError(err, "push/pull failed"); return nullptr; }
     r = op.Shape();
+    if (nothingLeft(s->shape, r)) { setError(err, "nothing left"); return nullptr; }
   }
   return wrap(clean(r));
   FW_CATCH(nullptr)

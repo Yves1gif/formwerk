@@ -130,7 +130,9 @@ enum PrintChecker {
     static func overhangs(_ m: TriangleMesh, bedZ: Double, maxAngle: Double) -> (Set<Int>, Double) {
         var faces = Set<Int>()
         var area = 0.0
-        let limit = Float(sin(maxAngle * .pi / 180))  // normal.z below -limit = too steep
+        // normal.z below -limit = too steep. Half a degree of slack: an exact 45° chamfer must not be
+        // flagged at random by rounding.
+        let limit = Float(sin((maxAngle + 0.5) * .pi / 180))
         for t in 0..<m.triangleCount {
             let i0 = Int(m.indices[t * 3]), i1 = Int(m.indices[t * 3 + 1]), i2 = Int(m.indices[t * 3 + 2])
             let a = m.positions[i0], b = m.positions[i1], c = m.positions[i2]
@@ -154,7 +156,19 @@ enum PrintChecker {
         let bvh = BVH(m)
         var faces = Set<Int>()
         let stride = max(1, m.triangleCount / 4000)  // sample big meshes
-        for t in Swift.stride(from: 0, to: m.triangleCount, by: stride) {
+        var samples = Array(Swift.stride(from: 0, to: m.triangleCount, by: stride))
+        if stride > 1 {
+            // A flat wall has only a few triangles and would be skipped: always test each face's largest one.
+            var largest: [Int32: (t: Int, area: Float)] = [:]
+            for t in 0..<m.triangleCount {
+                let a = m.positions[Int(m.indices[t * 3])], b = m.positions[Int(m.indices[t * 3 + 1])], c = m.positions[Int(m.indices[t * 3 + 2])]
+                let area = simd_length_squared(simd_cross(b - a, c - a))
+                let face = Int32(m.vertexFaces[Int(m.indices[t * 3])])
+                if area > largest[face]?.area ?? -1 { largest[face] = (t, area) }
+            }
+            samples += largest.values.map(\.t)
+        }
+        for t in samples {
             let i0 = Int(m.indices[t * 3]), i1 = Int(m.indices[t * 3 + 1]), i2 = Int(m.indices[t * 3 + 2])
             let a = m.positions[i0], b = m.positions[i1], c = m.positions[i2]
             let n = simd_cross(b - a, c - a)
@@ -162,7 +176,8 @@ enum PrintChecker {
             guard len > 1e-9 else { continue }
             let dir = -n / len
             let origin = (a + b + c) / 3 + dir * 1e-3
-            if let d = bvh.hit(origin: origin, direction: dir, maxDistance: Float(minWall), skip: t), d < Float(minWall) - 1e-3 {
+            if let d = bvh.hit(origin: origin, direction: dir, maxDistance: Float(minWall), skip: t),
+               d + 1e-3 < Float(minWall) - 0.01 {  // a wall of exactly the minimum is fine
                 faces.insert(Int(m.vertexFaces[i0]))
             }
         }

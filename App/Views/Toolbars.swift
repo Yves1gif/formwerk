@@ -175,7 +175,13 @@ struct SketchToolbar: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .glassPanel()
             } else {
-                tools.padding(8).glassPanel()
+                // About 610 pt tall: scrolls where that doesn't fit (small windows, keyboard open).
+                ViewThatFits(in: .vertical) {
+                    tools.padding(8)
+                    ScrollView(.vertical, showsIndicators: false) { tools.padding(8) }
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                .glassPanel()
             }
         }
     }

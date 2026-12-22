@@ -60,8 +60,17 @@ final class Shape: @unchecked Sendable {
         return e
     }
 
-    func faceInfo(_ index: Int) -> FaceInfo? { faces.first { $0.index == index } }
-    func edgeInfo(_ index: Int) -> EdgeInfo? { edges.first { $0.index == index } }
+    // Indices run from 1 without gaps, so look there first: an imported mesh can have 100,000 faces.
+    func faceInfo(_ index: Int) -> FaceInfo? {
+        let f = faces
+        if index >= 1, index <= f.count, f[index - 1].index == index { return f[index - 1] }
+        return f.first { $0.index == index }
+    }
+    func edgeInfo(_ index: Int) -> EdgeInfo? {
+        let e = edges
+        if index >= 1, index <= e.count, e[index - 1].index == index { return e[index - 1] }
+        return e.first { $0.index == index }
+    }
 
     /// Kind and normal of the faces next to an edge, for telling similar edges apart.
     func neighbours(ofEdge edge: Int) -> [(kind: Int, normal: Vec3)] {
@@ -192,7 +201,7 @@ enum Kernel {
         let msg = withUnsafeBytes(of: &err.message) { raw in
             String(cString: raw.bindMemory(to: CChar.self).baseAddress!)
         }
-        throw KernelError(message: msg.isEmpty ? "geometry error" : msg)
+        throw KernelError(message: Msg.kernel(msg))
     }
 
     static func face(on plane: Plane, loops: [[RegionSegment]]) throws -> Shape {
@@ -328,7 +337,7 @@ enum Kernel {
         }
         if !ok {
             let msg = withUnsafeBytes(of: &err.message) { String(cString: $0.bindMemory(to: CChar.self).baseAddress!) }
-            throw KernelError(message: msg)
+            throw KernelError(message: Msg.kernel(msg))
         }
     }
 

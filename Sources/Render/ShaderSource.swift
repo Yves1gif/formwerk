@@ -11,7 +11,7 @@ using namespace metal;
 
 struct Uniforms {
     float4x4 viewProj;
-    float4 cameraPos;     // xyz
+    float4 cameraPos;     // xyz; w: 1 = perspective, negative = orthographic (minus the eye distance)
     float4 viewDir;       // xyz: direction the camera looks
     float4 cameraRight;   // xyz: screen right in world space
     float4 cameraUp;      // xyz: screen up in world space
@@ -47,6 +47,16 @@ struct MeshOut {
     float3 normal;
     uint face [[flat]];
 };
+
+// Direction from a point to the viewer. Without perspective it is the same everywhere.
+static float3 to_eye(constant Uniforms &u, float3 p) {
+    return u.cameraPos.w < 0 ? -u.viewDir.xyz : normalize(u.cameraPos.xyz - p);
+}
+
+// Moves a point a tiny bit towards the viewer, so lines win against the faces they lie on.
+static float3 pull(constant Uniforms &u, float3 p, float k) {
+    return p + (u.cameraPos.w < 0 ? u.viewDir.xyz * u.cameraPos.w : u.cameraPos.xyz - p) * k;
+}
 
 // Section view: everything on the positive side of the plane is cut away.
 static bool clipped(constant Uniforms &u, float3 p) {
@@ -215,7 +225,7 @@ fragment float4 mesh_fragment(MeshOut in [[stage_in]],
                               device const uchar *faceState [[buffer(3)]]) {
     if (clipped(u, in.world)) discard_fragment();
     float3 n = normalize(in.normal);
-    float3 toEye = normalize(u.cameraPos.xyz - in.world);
+    float3 toEye = to_eye(u, in.world);
     // Back faces only show through a section cut: draw them as a flat cap colour.
     if (!front && dot(n, toEye) < 0) {
         // Clear bodies in the render look show their front skin only.
@@ -287,8 +297,8 @@ vertex LineOut line_vertex(uint vid [[vertex_id]], uint iid [[instance_id]],
     float3 a = float3(s.a), b = float3(s.b);
     // Pull lines a tiny bit towards the camera (in world space, so it works at every depth)
     // so they win against the faces they lie on but stay hidden behind other faces.
-    a += (u.cameraPos.xyz - a) * 0.0015;
-    b += (u.cameraPos.xyz - b) * 0.0015;
+    a = pull(u, a, 0.0015);
+    b = pull(u, b, 0.0015);
     float4 ca = u.viewProj * float4(a, 1);
     float4 cb = u.viewProj * float4(b, 1);
     // Keep both ends in front of the camera.
@@ -343,7 +353,7 @@ fragment float4 grid_fragment(LineOut in [[stage_in]], constant Uniforms &u [[bu
     float d = distance(in.world, g.center.xyz);
     alpha *= 1.0 - smoothstep(r * 0.3, r, d);
     // Where the plane turns edge-on the lines crowd into moiré: let them go.
-    float3 toEye = normalize(u.cameraPos.xyz - in.world);
+    float3 toEye = to_eye(u, in.world);
     alpha *= smoothstep(0.03, 0.22, abs(dot(toEye, g.normal.xyz)));
     if (alpha < 0.002) discard_fragment();
     return float4(in.color.rgb, alpha);
@@ -374,7 +384,7 @@ vertex PointOut point_vertex(uint vid [[vertex_id]], uint iid [[instance_id]],
                              constant Uniforms &u [[buffer(1)]]) {
     PointSprite s = pts[iid];
     float3 wp = float3(s.p);
-    wp += (u.cameraPos.xyz - wp) * 0.003;
+    wp = pull(u, wp, 0.003);
     float4 c = u.viewProj * float4(wp, 1);
     float2 corners[6] = { float2(-1,-1), float2(1,-1), float2(-1,1), float2(-1,1), float2(1,-1), float2(1,1) };
     float2 k = corners[vid];
@@ -469,7 +479,7 @@ vertex float4 flat_vertex(uint vid [[vertex_id]],
                           device const packed_float3 *pos [[buffer(0)]],
                           constant Uniforms &u [[buffer(1)]]) {
     float3 p = float3(pos[vid]);
-    p += (u.cameraPos.xyz - p) * 0.0008;
+    p = pull(u, p, 0.0008);
     return u.viewProj * float4(p, 1);
 }
 

@@ -33,13 +33,22 @@ extension EditorModel {
                                bounds: $0.props.bounds, validSolid: $0.isValid)
         }
         let settings = PrintChecker.Settings(printer: printer, material: material)
+        printCheckSerial += 1
+        let serial = printCheckSerial
         DispatchQueue.global(qos: .userInitiated).async {
             let r = PrintChecker.check(inputs, settings)
-            DispatchQueue.main.async { [weak self] in self?.printCheck = r }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.printCheckSerial == serial else { return }
+                self.printCheck = r
+            }
         }
     }
 
-    func endPrintCheck() { printCheck = nil }
+    func endPrintCheck() {
+        printCheckSerial += 1  // a check still running must not bring the bed and colours back
+        recheckPrintAfterBuild = false
+        printCheck = nil
+    }
 
     /// Tessellates at export quality on the build queue and writes a temporary file.
     func export(_ format: ExportFormat, quality: ExportQuality, name: String, completion: @escaping (ExportedFile?) -> Void) {
